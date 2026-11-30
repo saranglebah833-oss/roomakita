@@ -26,10 +26,7 @@ import {
 import {
   getAuthSession,
   logout,
-  setAuthSession,
   USER_ACCOUNT,
-  DEVELOPER_ACCOUNT,
-  ADMIN_ACCOUNT,
   AuthSession,
 } from "@/lib/auth";
 
@@ -37,7 +34,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
-  const [session, setSession] = useState<AuthSession>(USER_ACCOUNT);
+  const [session, setSession] = useState<AuthSession | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -47,23 +44,13 @@ export function Sidebar() {
     return () => window.removeEventListener("auth-changed", onAuthChanged);
   }, []);
 
-  const currentSession = mounted ? session : USER_ACCOUNT;
+  const currentSession = (mounted && session) ? session : USER_ACCOUNT;
   const isAdmin = currentSession.role === "ADMIN";
   const isDeveloper = currentSession.role === "DEVELOPER";
 
   const handleLogout = () => {
     logout();
     router.push("/login");
-  };
-
-  const handleSwitchRole = () => {
-    const nextSession = isAdmin
-      ? DEVELOPER_ACCOUNT
-      : isDeveloper
-      ? USER_ACCOUNT
-      : ADMIN_ACCOUNT;
-    setAuthSession(nextSession);
-    router.push(nextSession.role === "ADMIN" ? "/approvals" : nextSession.role === "DEVELOPER" ? "/properties" : "/dashboard");
   };
 
   const userLinks = [
@@ -145,17 +132,6 @@ export function Sidebar() {
             <HelpCircle className="w-4 h-4 shrink-0" />
             <span>Bantuan &amp; FAQ</span>
           </Link>
-          <button
-            type="button"
-            onClick={handleSwitchRole}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-semibold text-blue-100 hover:text-white hover:bg-white/10 border border-dashed border-white/25 transition-colors cursor-pointer"
-          >
-            <span className="flex items-center gap-2">
-              <RefreshCw className="w-3.5 h-3.5" />
-              Beralih ke {isAdmin ? "Developer" : isDeveloper ? "Customer" : "Admin"}
-            </span>
-            <span className="text-[9px] opacity-75">Switch</span>
-          </button>
         </div>
       </div>
 

@@ -6,8 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   Wallet,
-  Bell,
-  CheckCircle2,
   Menu,
   X,
   LayoutDashboard,
@@ -19,21 +17,25 @@ import {
   ShieldCheck,
   LogOut,
   ChevronDown,
-  RefreshCw,
   Headphones,
   Building2,
   FileText,
+  MapPin,
 } from "lucide-react";
-import {
-  getAuthSession,
-  logout,
-  setAuthSession,
-  USER_ACCOUNT,
-  DEVELOPER_ACCOUNT,
-  ADMIN_ACCOUNT,
-  DUMMY_ACCOUNTS,
-  AuthSession,
-} from "@/lib/auth";
+import { getAuthSession, logout, AuthSession } from "@/lib/auth";
+
+const SIDEBAR_ROUTES = [
+  "/dashboard",
+  "/referral",
+  "/wallet",
+  "/transactions",
+  "/upgrade",
+  "/approvals",
+  "/properties",
+  "/coretax",
+  "/support-tickets",
+  "/admin",
+];
 
 export function Navbar() {
   const pathname = usePathname();
@@ -41,10 +43,9 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [session, setSession] = useState<AuthSession>(USER_ACCOUNT);
+  const [session, setSession] = useState<AuthSession | null>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
-  // Sync auth session state
   useEffect(() => {
     setMounted(true);
     setSession(getAuthSession());
@@ -53,7 +54,6 @@ export function Navbar() {
     return () => window.removeEventListener("auth-changed", onAuthChanged);
   }, []);
 
-  // Close profile dropdown on click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
@@ -64,9 +64,11 @@ export function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const currentSession = mounted ? session : USER_ACCOUNT;
-  const isAdmin = currentSession.role === "ADMIN";
-  const isDeveloper = currentSession.role === "DEVELOPER";
+  const currentSession = mounted ? session : null;
+  const isLoggedIn = Boolean(currentSession);
+  const isAdmin = currentSession?.role === "ADMIN";
+  const isDeveloper = currentSession?.role === "DEVELOPER";
+  const hasSidebar = SIDEBAR_ROUTES.some((r) => pathname.startsWith(r));
 
   const handleLogout = () => {
     logout();
@@ -75,18 +77,15 @@ export function Navbar() {
     router.push("/login");
   };
 
-  const handleSwitchRole = () => {
-    const nextSession = isAdmin
-      ? DEVELOPER_ACCOUNT
-      : isDeveloper
-      ? USER_ACCOUNT
-      : ADMIN_ACCOUNT;
-    setAuthSession(nextSession);
-    setProfileOpen(false);
-    router.push(nextSession.role === "ADMIN" ? "/approvals" : nextSession.role === "DEVELOPER" ? "/properties" : "/dashboard");
-  };
+  const publicLinks = [
+    { href: "/", label: "Beranda", icon: Home },
+    { href: "/catalog", label: "Katalog Properti", icon: Building2 },
+    { href: "/listing/prop-slk-b3-12/siteplan", label: "Siteplan Digital", icon: MapPin },
+  ];
 
-  const navLinks = isAdmin
+  const navLinks = !isLoggedIn
+    ? publicLinks
+    : isAdmin
     ? [
         { href: "/approvals", label: "Dashboard Admin", icon: ShieldCheck },
         { href: "/support-tickets", label: "Tiket CS", icon: Headphones },
@@ -100,10 +99,9 @@ export function Navbar() {
         { href: "/properties", label: "Proyek & Unit", icon: Building2 },
         { href: "/listing/prop-slk-b3-12/siteplan/builder", label: "Siteplan Studio", icon: ShieldCheck },
         { href: "/catalog", label: "Katalog Publik", icon: Home },
-        { href: "/transactions/trx-88129", label: "Progres Pembeli", icon: Clock },
       ]
     : [
-        { href: "/dashboard", label: "Dashboard User", icon: LayoutDashboard },
+        { href: "/dashboard", label: "Dashboard Member", icon: LayoutDashboard },
         { href: "/catalog", label: "Katalog Properti", icon: Home },
         { href: "/transactions/trx-88129", label: "Progres KPR", icon: Clock },
         { href: "/referral", label: "Pohon Komisi", icon: GitFork },
@@ -123,200 +121,141 @@ export function Navbar() {
               className="h-8 w-auto object-contain"
             />
           </Link>
-          <span className={`hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${
-            isAdmin
-              ? "bg-[#0F172A] text-white border-[#0F172A]"
-              : isDeveloper
-              ? "bg-[#F8FAFC] text-[#005CE6] border-[#005CE6]/30"
-              : "bg-[#F8FAFC] text-[#005CE6] border-[#E2E8F0]"
-          }`}>
-            {isAdmin ? "Admin Portal" : isDeveloper ? "Developer Portal" : "User Portal"}
-          </span>
-        </div>
-
-        {/* Center: Navigation Links */}
-        <nav className="hidden xl:flex items-center gap-1 shrink-0">
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href || (link.href !== "/dashboard" && pathname.startsWith(link.href));
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors select-none whitespace-nowrap shrink-0",
-                  isActive
-                    ? "bg-[#F1F5F9] text-[#0F172A] border border-[#E2E8F0]"
-                    : "text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
-                )}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Right: Actions, Balance & Profile */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {/* Quick Auth Links */}
-          <div className="flex items-center gap-1.5 mr-1">
-            <Link
-              href="/login"
-              className="px-2.5 py-1 rounded-md text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC] border border-[#E2E8F0] transition-colors"
-            >
-              Masuk
-            </Link>
-            <Link
-              href="/register"
-              className="px-2.5 py-1 rounded-md text-xs font-bold text-white bg-[#005CE6] hover:bg-[#0047B3] shadow-2xs transition-colors"
-            >
-              Daftar
-            </Link>
-          </div>
-
-          {/* Wallet Balance Tag for Users */}
-          {!isAdmin && !isDeveloper && (
-            <Link
-              href="/wallet"
-              className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] hover:border-[#005CE6] transition-colors whitespace-nowrap shrink-0"
-            >
-              <Wallet className="w-3.5 h-3.5 text-[#005CE6]" />
-              <span className="text-xs font-bold num-tabular">Rp 18.450.000</span>
-            </Link>
-          )}
-
-          {/* Profile Dropdown Menu */}
-          <div className="relative" ref={profileRef}>
-            <button
-              type="button"
-              onClick={() => setProfileOpen(!profileOpen)}
-              className="flex items-center gap-2 p-1 rounded-md hover:bg-[#F8FAFC] transition-colors border border-transparent hover:border-[#E2E8F0] cursor-pointer"
-            >
-              <div className={`w-7 h-7 rounded-md font-bold text-xs flex items-center justify-center border ${
+          {isLoggedIn && (
+            <span
+              className={`hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${
                 isAdmin
                   ? "bg-[#0F172A] text-white border-[#0F172A]"
-                  : "bg-[#F8FAFC] text-[#005CE6] border-[#005CE6]/30"
-              }`}>
-                {isAdmin ? "AD" : isDeveloper ? "DV" : "US"}
-              </div>
-              <div className="hidden 2xl:flex flex-col text-left">
-                <span className="text-xs font-bold text-[#0F172A] leading-tight line-clamp-1 max-w-[120px]">
-                  {currentSession.fullName}
-                </span>
-                <span className={`text-[9px] font-bold uppercase ${isAdmin ? "text-[#0F172A]" : "text-[#005CE6]"}`}>
-                  {isAdmin ? "Admin" : isDeveloper ? "Developer" : "Customer"}
-                </span>
-              </div>
-              <ChevronDown className="w-3 h-3 text-[#64748B]" />
-            </button>
+                  : "bg-[#F8FAFC] text-[#005CE6] border-[#E2E8F0]"
+              }`}
+            >
+              {isAdmin ? "Admin Portal" : isDeveloper ? "Developer Portal" : "Member Portal"}
+            </span>
+          )}
+        </div>
 
-            {/* Dropdown Card */}
-            {profileOpen && (
-              <div className="absolute right-0 mt-2 w-64 bg-white border border-[#E2E8F0] rounded-lg shadow-lg py-2 z-50 flex flex-col gap-1 select-none">
-                {/* User Info Header */}
-                <div className="px-3.5 py-2.5 border-b border-[#E2E8F0] flex flex-col gap-1 bg-[#F8FAFC]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-[#0F172A]">{currentSession.fullName}</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${
-                      isAdmin ? "bg-[#0F172A] text-white border-[#0F172A]" : "bg-[#F8FAFC] text-[#005CE6] border-[#E2E8F0]"
-                    }`}>
-                      {currentSession.role}
+        {/* Center: Navigation Links (Hidden on desktop when Sidebar is already active to prevent duplicate navigation) */}
+        {!hasSidebar && (
+          <nav className="hidden xl:flex items-center gap-1 shrink-0">
+            {navLinks.map((link) => {
+              const isActive =
+                pathname === link.href ||
+                (link.href !== "/" && link.href !== "/dashboard" && pathname.startsWith(link.href));
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    "px-3 py-1.5 rounded-md text-xs font-semibold transition-colors select-none whitespace-nowrap shrink-0",
+                    isActive
+                      ? "bg-[#F1F5F9] text-[#005CE6] border border-[#E2E8F0]"
+                      : "text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
+
+        {/* Right: Auth Actions OR Logged-In Profile */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {!isLoggedIn ? (
+            <div className="flex items-center gap-2">
+              <Link
+                href="/login"
+                className="px-3.5 py-1.5 rounded-md text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC] border border-[#E2E8F0] transition-colors"
+              >
+                Masuk
+              </Link>
+              <Link
+                href="/register"
+                className="px-3.5 py-1.5 rounded-md text-xs font-bold text-white bg-[#005CE6] hover:bg-[#0047B3] shadow-2xs transition-colors"
+              >
+                Daftar
+              </Link>
+            </div>
+          ) : (
+            <>
+              {!isAdmin && !isDeveloper && (
+                <Link
+                  href="/wallet"
+                  className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] hover:border-[#005CE6] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Wallet className="w-3.5 h-3.5 text-[#005CE6]" />
+                  <span className="text-xs font-bold num-tabular">Rp 18.450.000</span>
+                </Link>
+              )}
+
+              {/* Profile Dropdown Menu */}
+              <div className="relative" ref={profileRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen(!profileOpen)}
+                  className="flex items-center gap-2 p-1 rounded-md hover:bg-[#F8FAFC] transition-colors border border-transparent hover:border-[#E2E8F0] cursor-pointer"
+                >
+                  <div
+                    className={`w-7 h-7 rounded-md font-bold text-xs flex items-center justify-center border ${
+                      isAdmin
+                        ? "bg-[#0F172A] text-white border-[#0F172A]"
+                        : "bg-[#005CE6] text-white border-[#005CE6]"
+                    }`}
+                  >
+                    {currentSession!.fullName.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="hidden sm:flex flex-col text-left">
+                    <span className="text-xs font-bold text-[#0F172A] leading-tight line-clamp-1 max-w-[130px]">
+                      {currentSession!.fullName}
+                    </span>
+                    <span className="text-[9px] font-bold uppercase text-[#005CE6]">
+                      {isAdmin ? "Admin" : isDeveloper ? "Developer" : "Member"}
                     </span>
                   </div>
-                  <span className="text-[11px] text-[#64748B] truncate">{currentSession.email}</span>
-                </div>
+                  <ChevronDown className="w-3 h-3 text-[#64748B]" />
+                </button>
 
-                {/* Direct Dashboard Link */}
-                <div className="px-2 py-1 flex flex-col gap-0.5">
-                  <Link
-                    href={isAdmin ? "/approvals" : isDeveloper ? "/properties" : "/dashboard"}
-                    onClick={() => setProfileOpen(false)}
-                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
-                  >
-                    {isAdmin ? <ShieldCheck className="w-4 h-4 text-[#0F172A]" /> : <LayoutDashboard className="w-4 h-4 text-[#005CE6]" />}
-                    {isAdmin ? "Dashboard Admin" : isDeveloper ? "Dashboard Developer" : "Dashboard Customer"}
-                  </Link>
-                </div>
+                {profileOpen && (
+                  <div className="absolute right-0 mt-2 w-60 bg-white border border-[#E2E8F0] rounded-lg shadow-lg py-2 z-50 flex flex-col gap-1 select-none">
+                    <div className="px-3.5 py-2 border-b border-[#E2E8F0] flex flex-col gap-0.5 bg-[#F8FAFC]">
+                      <span className="text-xs font-extrabold text-[#0F172A] truncate">
+                        {currentSession!.fullName}
+                      </span>
+                      <span className="text-[11px] text-[#64748B] truncate">
+                        {currentSession!.email}
+                      </span>
+                    </div>
 
-                {/* Dummy Accounts Switcher */}
-                <div className="px-2 py-1.5 border-t border-[#E2E8F0] flex flex-col gap-1">
-                  <span className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider px-1">
-                    Ganti Akun Demo
-                  </span>
-                  <div className="flex flex-col gap-0.5">
-                    {DUMMY_ACCOUNTS.map((acc) => {
-                      const isCurrent = acc.salokaId === currentSession.salokaId;
-                      return (
-                        <button
-                          key={acc.salokaId}
-                          type="button"
-                          onClick={() => {
-                            setAuthSession(acc);
-                            setProfileOpen(false);
-                            router.push(acc.role === "ADMIN" ? "/approvals" : acc.role === "DEVELOPER" ? "/properties" : "/dashboard");
-                          }}
-                          className={`flex items-center justify-between px-2 py-1 rounded text-xs transition-colors cursor-pointer text-left ${
-                            isCurrent
-                              ? "bg-[#F8FAFC] font-bold text-[#005CE6]"
-                              : "hover:bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]"
-                          }`}
-                        >
-                          <span className="truncate max-w-[140px]">{acc.fullName}</span>
-                          <span
-                            className={`text-[8.5px] font-extrabold px-1 rounded uppercase ${
-                              acc.role === "ADMIN"
-                                ? "bg-[#0F172A] text-white"
-                                : "bg-[#F8FAFC] text-[#005CE6]"
-                            }`}
-                          >
-                            {acc.role}
-                          </span>
-                        </button>
-                      );
-                    })}
+                    <div className="px-2 py-1 flex flex-col gap-0.5">
+                      <Link
+                        href={isAdmin ? "/approvals" : isDeveloper ? "/properties" : "/dashboard"}
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
+                      >
+                        <LayoutDashboard className="w-4 h-4 text-[#005CE6]" />
+                        {isAdmin ? "Dashboard Admin" : isDeveloper ? "Dashboard Developer" : "Dashboard Member"}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer text-left"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        Keluar (Logout)
+                      </button>
+                    </div>
                   </div>
-                </div>
-
-                {/* Login & Register Direct Links */}
-                <div className="px-2 py-1 border-t border-[#E2E8F0] flex flex-col gap-0.5">
-                  <Link
-                    href="/login"
-                    onClick={() => setProfileOpen(false)}
-                    className="flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-semibold text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
-                  >
-                    <span>Masuk Akun Lain</span>
-                    <span className="text-[10px] text-[#0099E5] font-bold">/login</span>
-                  </Link>
-                  <Link
-                    href="/register"
-                    onClick={() => setProfileOpen(false)}
-                    className="flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-semibold text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
-                  >
-                    <span>Daftar Akun Baru</span>
-                    <span className="text-[10px] text-emerald-600 font-bold">/register</span>
-                  </Link>
-                </div>
-
-                {/* Logout Button */}
-                <div className="px-2 pt-1 border-t border-[#E2E8F0]">
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-xs font-bold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                  >
-                    <LogOut className="w-4 h-4 text-red-600" />
-                    Keluar dari Akun (Logout)
-                  </button>
-                </div>
+                )}
               </div>
-            )}
-          </div>
+            </>
+          )}
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile Hamburger Button */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-1.5 rounded-md border border-[#E2E8F0] text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A] transition-colors xl:hidden cursor-pointer shrink-0"
             aria-label="Toggle Menu"
+            className="xl:hidden p-1.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -326,22 +265,22 @@ export function Navbar() {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="xl:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 flex flex-col gap-3 shadow-md max-h-[calc(100vh-56px)] overflow-y-auto">
-          {/* User info */}
-          <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold text-[#0F172A] block">{currentSession.fullName}</span>
-              <span className="text-[11px] text-[#64748B]">@{currentSession.salokaId} &bull; Role: {currentSession.role}</span>
+          {isLoggedIn && (
+            <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between">
+              <div>
+                <span className="text-xs font-bold text-[#0F172A] block">{currentSession!.fullName}</span>
+                <span className="text-[11px] text-[#64748B]">{currentSession!.email} &bull; {currentSession!.role}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="px-2.5 py-1 rounded bg-red-50 text-red-600 border border-red-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" /> Logout
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="px-2.5 py-1 rounded bg-red-50 text-red-600 border border-red-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" /> Logout
-            </button>
-          </div>
+          )}
 
-          {/* Nav links */}
           <div className="flex flex-col gap-1">
             {navLinks.map((link) => {
               const Icon = link.icon;
@@ -353,7 +292,7 @@ export function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
                     "flex items-center gap-3 px-3 py-2 rounded-md text-xs font-semibold",
-                    isActive ? "bg-[#0099E5] text-white" : "text-[#0F172A] hover:bg-[#F8FAFC]"
+                    isActive ? "bg-[#005CE6] text-white" : "text-[#0F172A] hover:bg-[#F8FAFC]"
                   )}
                 >
                   <Icon className="w-4 h-4" />
@@ -361,24 +300,6 @@ export function Navbar() {
                 </Link>
               );
             })}
-          </div>
-
-          {/* Quick Mobile Auth Links */}
-          <div className="pt-2 border-t border-[#E2E8F0] grid grid-cols-2 gap-2">
-            <Link
-              href="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2 text-center rounded-md border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
-            >
-              Halaman Masuk
-            </Link>
-            <Link
-              href="/register"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2 text-center rounded-md bg-[#0099E5] text-white text-xs font-bold hover:bg-[#0084C7]"
-            >
-              Daftar Baru
-            </Link>
           </div>
         </div>
       )}

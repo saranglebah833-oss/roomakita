@@ -57,7 +57,7 @@ const RECENT_COMMISSIONS = [
 
 export default function DashboardOverviewPage() {
   const [mounted, setMounted] = useState(false);
-  const [session, setSession] = useState<AuthSession>(USER_ACCOUNT);
+  const [session, setSession] = useState<AuthSession | null>(null);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [savedKavlings, setSavedKavlings] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
@@ -81,7 +81,7 @@ export default function DashboardOverviewPage() {
     };
   }, []);
 
-  const currentSession = mounted ? session : USER_ACCOUNT;
+  const currentSession = (mounted && session) ? session : USER_ACCOUNT;
   const isDeveloper = currentSession.role === "DEVELOPER";
   const user = INITIAL_USERS[0];
   const activeTrx = INITIAL_TRANSACTIONS[0];

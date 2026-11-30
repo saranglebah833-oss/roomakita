@@ -18,7 +18,7 @@ import {
   EyeOff,
   AlertCircle,
 } from "lucide-react";
-import { setAuthSession, AuthSession, UserRole } from "@/lib/auth";
+import { setAuthSession, saveRegisteredUser, AuthSession, UserRole } from "@/lib/auth";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -60,6 +60,7 @@ export default function RegisterPage() {
       fullName: fullName.trim(),
       role,
       email: email.trim(),
+      password,
       developerCompany: role === "DEVELOPER" ? "PT Saloka Graha Perkasa" : undefined,
       deskripsi:
         role === "ADMIN"
@@ -68,6 +69,13 @@ export default function RegisterPage() {
           ? "Pengembang Perumahan Terverifikasi"
           : "Konsumen Pembeli & Pelacak KPR",
     };
+
+    const regResult = saveRegisteredUser(newSession);
+    if (!regResult.ok) {
+      setErrorMsg(regResult.error || "Gagal mendaftar.");
+      setLoading(false);
+      return;
+    }
 
     setAuthSession(newSession);
     setTimeout(() => {

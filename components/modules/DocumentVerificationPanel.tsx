@@ -50,7 +50,7 @@ export function DocumentVerificationPanel({
         ? {
             ...d,
             status: nextStatus as "VERIFIED" | "REVISION",
-            verifiedBy: `${session.fullName} (${session.role})`,
+            verifiedBy: `${session?.fullName || "Admin"} (${session?.role || "ADMIN"})`,
             verifiedAt: new Date().toISOString(),
             adminNotes: adminNotes || (approved ? "Dokumen diverifikasi sah & memenuhi syarat." : "Dokumen belum lengkap / perlu perbaikan."),
           }
@@ -73,7 +73,7 @@ export function DocumentVerificationPanel({
               fileUrl: url,
               fileName: file.name,
               uploadedAt: new Date().toISOString(),
-              uploadedBy: `${session.fullName} (${session.role})`,
+              uploadedBy: `${session?.fullName || "User"} (${session?.role || "USER"})`,
               status: "PENDING" as const,
               adminNotes: "Dokumen baru diunggah, menunggu verifikasi.",
             }
