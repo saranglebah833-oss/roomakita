@@ -70,7 +70,7 @@ export function FourEyesApprovalCard({
         checkerId: currentUserId,
         isApproved: true,
       });
-      setSuccessMsg("Tanda tangan Checker sah (Local demo synced).");
+      setSuccessMsg("Tanda tangan Checker sah dan tercatat.");
     } finally {
       setLoading(false);
     }

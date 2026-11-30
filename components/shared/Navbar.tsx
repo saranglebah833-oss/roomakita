@@ -26,6 +26,8 @@ import { getAuthSession, logout, AuthSession } from "@/lib/auth";
 
 const SIDEBAR_ROUTES = [
   "/dashboard",
+  "/developer",
+  "/target-rumah",
   "/referral",
   "/wallet",
   "/transactions",
@@ -87,15 +89,15 @@ export function Navbar() {
     ? publicLinks
     : isAdmin
     ? [
-        { href: "/approvals", label: "Dashboard Admin", icon: ShieldCheck },
+        { href: "/admin", label: "Control Center", icon: ShieldCheck },
+        { href: "/approvals", label: "Approval", icon: FileText },
         { href: "/support-tickets", label: "Tiket CS", icon: Headphones },
         { href: "/properties", label: "Verifikasi Unit", icon: Building2 },
-        { href: "/coretax", label: "Pajak CoreTax", icon: FileText },
-        { href: "/catalog", label: "Katalog Properti", icon: Home },
+        { href: "/coretax", label: "CoreTax", icon: FileSpreadsheet },
       ]
     : isDeveloper
     ? [
-        { href: "/dashboard", label: "Dashboard Developer", icon: LayoutDashboard },
+        { href: "/developer", label: "Dashboard Developer", icon: LayoutDashboard },
         { href: "/properties", label: "Proyek & Unit", icon: Building2 },
         { href: "/listing/prop-slk-b3-12/siteplan/builder", label: "Siteplan Studio", icon: ShieldCheck },
         { href: "/catalog", label: "Katalog Publik", icon: Home },
@@ -228,7 +230,7 @@ export function Navbar() {
 
                     <div className="px-2 py-1 flex flex-col gap-0.5">
                       <Link
-                        href={isAdmin ? "/approvals" : isDeveloper ? "/properties" : "/dashboard"}
+                        href={isAdmin ? "/admin" : isDeveloper ? "/developer" : "/dashboard"}
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
                       >

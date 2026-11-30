@@ -5,8 +5,11 @@ import {
   updateStoreTicketStatus,
   DemoSupportTicket,
 } from "@/lib/data";
+import { requireApiSession } from "@/lib/server-auth";
 
 export async function GET() {
+  const auth = await requireApiSession(["ADMIN"]);
+  if ("error" in auth) return auth.error;
   try {
     const tickets = getStoreTickets();
     return NextResponse.json({
@@ -56,6 +59,8 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  const auth = await requireApiSession(["ADMIN"]);
+  if ("error" in auth) return auth.error;
   try {
     const body = await req.json();
     const { ticketId, status } = body;

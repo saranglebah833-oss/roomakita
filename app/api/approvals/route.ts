@@ -1,14 +1,19 @@
 import { NextResponse } from "next/server";
 import { store } from "@/lib/data";
 import { validateFourEyesSignoff } from "@/lib/approvals";
+import { requireApiSession } from "@/lib/server-auth";
 
 export async function GET() {
+  const auth = await requireApiSession(["ADMIN"]);
+  if ("error" in auth) return auth.error;
   return NextResponse.json({
     approvals: store.approvals,
   });
 }
 
 export async function POST(request: Request) {
+  const auth = await requireApiSession(["ADMIN"]);
+  if ("error" in auth) return auth.error;
   try {
     const body = await request.json();
     const { approvalId, checkerId } = body;

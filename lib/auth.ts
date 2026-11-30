@@ -7,65 +7,10 @@ export interface AuthSession {
   fullName: string;
   role: UserRole;
   email: string;
-  password?: string;
   developerCompany?: string;
-  deskripsi?: string;
 }
 
-export const DEMO_PITCH_ACCOUNTS: AuthSession[] = [
-  {
-    salokaId: "customer_demo",
-    fullName: "Rudi Hermawan (Customer)",
-    role: "USER",
-    email: "customer@rumahkita.demo",
-    password: "RumahKita123",
-    deskripsi: "Eksplorasi Proyek, Siteplan Interaktif, & Pelacakan KPR",
-  },
-  {
-    salokaId: "developer_demo",
-    fullName: "PT Saloka Graha Perkasa",
-    role: "DEVELOPER",
-    email: "developer@rumahkita.demo",
-    password: "RumahKita123",
-    developerCompany: "PT Saloka Graha Perkasa",
-    deskripsi: "Kelola Proyek Milik, Siteplan Studio, & Ketersediaan Kavling",
-  },
-  {
-    salokaId: "admin_demo",
-    fullName: "Hendra Wijaya (Admin)",
-    role: "ADMIN",
-    email: "admin@rumahkita.demo",
-    password: "RumahKita123",
-    deskripsi: "Tata Kelola Platform, Four-Eyes Approval, & Verifikasi Unit",
-  },
-];
-
-export const DUMMY_ACCOUNTS: AuthSession[] = [
-  ...DEMO_PITCH_ACCOUNTS,
-  {
-    salokaId: "saloka_sayyid",
-    fullName: "Mochammad Sayyid",
-    role: "USER",
-    email: "sayyid.saloka@gmail.com",
-    password: "RumahKita123",
-    deskripsi: "Mitra Agen Referral & Komisi",
-  },
-  {
-    salokaId: "admin_siti",
-    fullName: "Siti Rahmawati",
-    role: "ADMIN",
-    email: "admin.siti@saloka.id",
-    password: "RumahKita123",
-    deskripsi: "Admin Legal & Four-Eyes Checker",
-  },
-];
-
-export const USER_ACCOUNT = DEMO_PITCH_ACCOUNTS[0];
-export const DEVELOPER_ACCOUNT = DEMO_PITCH_ACCOUNTS[1];
-export const ADMIN_ACCOUNT = DEMO_PITCH_ACCOUNTS[2];
-
 const STORAGE_KEY = "roomakita_auth_session";
-const REGISTERED_USERS_KEY = "roomakita_registered_users";
 const FAVORITES_KEY = "roomakita_favorites";
 const KAVLING_FAV_KEY = "roomakita_fav_kavling";
 
@@ -99,56 +44,23 @@ export function setAuthSession(session: AuthSession): void {
   }
 }
 
-export function getRegisteredUsers(): AuthSession[] {
-  if (typeof window === "undefined") return [];
+export async function syncServerSession(): Promise<AuthSession | null> {
+  if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(REGISTERED_USERS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveRegisteredUser(user: AuthSession): { ok: boolean; error?: string } {
-  if (typeof window === "undefined") return { ok: true };
-  try {
-    const existing = getRegisteredUsers();
-    const dup = existing.find(
-      (u) =>
-        u.email.toLowerCase() === user.email.toLowerCase() ||
-        u.salokaId.toLowerCase() === user.salokaId.toLowerCase()
-    );
-    if (dup) {
-      return { ok: false, error: "Email atau Username sudah terdaftar. Silakan langsung masuk." };
+    const res = await fetch("/api/auth/session", { cache: "no-store" });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (json.authenticated && json.user) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(json.user));
+      window.dispatchEvent(new Event("auth-changed"));
+      return json.user as AuthSession;
     }
-    localStorage.setItem(REGISTERED_USERS_KEY, JSON.stringify([...existing, user]));
-    return { ok: true };
+    localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new Event("auth-changed"));
+    return null;
   } catch {
-    return { ok: true };
+    return getAuthSession();
   }
-}
-
-export function authenticateDemo(identifier: string, password: string): { ok: boolean; session?: AuthSession; error?: string } {
-  const cleanId = identifier.trim().toLowerCase();
-  if (!cleanId) return { ok: false, error: "Email atau Username wajib diisi." };
-  if (!password || password.length < 6) return { ok: false, error: "Kata sandi minimal 6 karakter." };
-
-  const allAccounts = [...getRegisteredUsers(), ...DUMMY_ACCOUNTS];
-  const matched = allAccounts.find(
-    (a) => a.email.toLowerCase() === cleanId || a.salokaId.toLowerCase() === cleanId
-  );
-
-  if (matched) {
-    if (matched.password && password !== matched.password) {
-      return { ok: false, error: "Kata sandi salah. Periksa kembali kata sandi Anda." };
-    }
-    return { ok: true, session: matched };
-  }
-
-  return {
-    ok: false,
-    error: "Akun tidak ditemukan. Silakan daftar akun baru terlebih dahulu atau gunakan akun demo di bawah.",
-  };
 }
 
 export function logout(): void {
@@ -156,6 +68,7 @@ export function logout(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
     window.dispatchEvent(new Event("auth-changed"));
+    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
   } catch {
     // ignore
   }

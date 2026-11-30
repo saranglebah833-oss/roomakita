@@ -18,7 +18,7 @@ import {
   EyeOff,
   AlertCircle,
 } from "lucide-react";
-import { setAuthSession, saveRegisteredUser, AuthSession, UserRole } from "@/lib/auth";
+import { setAuthSession, UserRole } from "@/lib/auth";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -34,7 +34,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     if (!fullName.trim()) {
@@ -55,36 +55,35 @@ export default function RegisterPage() {
     }
 
     setLoading(true);
-    const newSession: AuthSession = {
-      salokaId: salokaId || `user_${Date.now().toString().slice(-4)}`,
-      fullName: fullName.trim(),
-      role,
-      email: email.trim(),
-      password,
-      developerCompany: role === "DEVELOPER" ? "PT Saloka Graha Perkasa" : undefined,
-      deskripsi:
-        role === "ADMIN"
-          ? "Admin Pengembang & Tim Legal"
-          : role === "DEVELOPER"
-          ? "Pengembang Perumahan Terverifikasi"
-          : "Konsumen Pembeli & Pelacak KPR",
-    };
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          salokaId: salokaId.trim() || email.trim().split("@")[0],
+          password,
+          role: role === "DEVELOPER" ? "DEVELOPER" : "USER",
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setErrorMsg(json.error || "Gagal mendaftar.");
+        setLoading(false);
+        return;
+      }
 
-    const regResult = saveRegisteredUser(newSession);
-    if (!regResult.ok) {
-      setErrorMsg(regResult.error || "Gagal mendaftar.");
-      setLoading(false);
-      return;
-    }
-
-    setAuthSession(newSession);
-    setTimeout(() => {
+      setAuthSession(json.user);
       setLoading(false);
       setSuccess(true);
       setTimeout(() => {
-        router.push(role === "ADMIN" ? "/approvals" : role === "DEVELOPER" ? "/properties" : "/dashboard");
-      }, 900);
-    }, 500);
+        router.replace(json.user.role === "DEVELOPER" ? "/developer" : "/dashboard");
+      }, 600);
+    } catch {
+      setErrorMsg("Terjadi kesalahan jaringan. Silakan coba lagi.");
+      setLoading(false);
+    }
   };
 
   return (
@@ -131,7 +130,7 @@ export default function RegisterPage() {
                 <label className="text-xs font-semibold text-[#0F172A]">
                   Pilih Peran Akun (Role)
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setRole("USER")}
@@ -142,7 +141,7 @@ export default function RegisterPage() {
                     }`}
                   >
                     <User className="w-3.5 h-3.5" />
-                    Customer
+                    Customer / Member
                   </button>
                   <button
                     type="button"
@@ -155,18 +154,6 @@ export default function RegisterPage() {
                   >
                     <Building className="w-3.5 h-3.5" />
                     Developer
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRole("ADMIN")}
-                    className={`py-2 px-2 rounded-md text-[11px] font-bold border flex items-center justify-center gap-1 transition-all cursor-pointer ${
-                      role === "ADMIN"
-                        ? "bg-[#0F172A] text-white border-[#0F172A] shadow-xs"
-                        : "bg-white text-[#64748B] border-[#E2E8F0] hover:bg-[#F8FAFC]"
-                    }`}
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    Admin
                   </button>
                 </div>
               </div>
