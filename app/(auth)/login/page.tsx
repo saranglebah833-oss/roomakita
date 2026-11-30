@@ -79,9 +79,9 @@ function LoginFormContent() {
         <div className="space-y-3 pb-4 border-b border-[#E2E8F0]">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <img
-              src="/images/roomakita-logo.jpg"
+              src="/images/logo-roomakita.webp"
               alt="RoomaKita"
-              className="h-8 w-auto object-contain"
+              className="h-9 w-auto object-contain"
             />
           </Link>
           <div>
