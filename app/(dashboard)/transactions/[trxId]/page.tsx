@@ -19,9 +19,9 @@ export function generateStaticParams() {
 export default async function TransactionDetailPage({
   params,
 }: {
-  params: Promise<{ trxId: string }> | { trxId: string };
+  params: Promise<{ trxId: string }>;
 }) {
-  const resolved = params ? (params instanceof Promise ? await params : await Promise.resolve(params)) : { trxId: "trx-88129" };
+  const resolved = await params;
   const trxId = resolved?.trxId || "trx-88129";
   const transaction =
     INITIAL_TRANSACTIONS.find((t) => t.id === trxId) || INITIAL_TRANSACTIONS[0];

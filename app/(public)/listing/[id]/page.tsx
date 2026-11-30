@@ -13,9 +13,9 @@ export function generateStaticParams() {
 export default async function PropertyDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const resolved = params ? (params instanceof Promise ? await params : await Promise.resolve(params)) : { id: "prop-slk-b3-12" };
+  const resolved = await params;
   const id = resolved?.id || "prop-slk-b3-12";
   const property = INITIAL_PROPERTIES.find((p) => p.id === id) || INITIAL_PROPERTIES[0];
 
