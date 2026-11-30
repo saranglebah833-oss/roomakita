@@ -17,6 +17,11 @@ import {
   Headphones,
   LogOut,
   RefreshCw,
+  Link2,
+  Target,
+  UserCheck,
+  HelpCircle,
+  Crown,
 } from "lucide-react";
 import {
   getAuthSession,
@@ -62,12 +67,13 @@ export function Sidebar() {
   };
 
   const userLinks = [
-    { href: "/dashboard", label: "Dashboard Utama", icon: LayoutDashboard },
-    { href: "/catalog", label: "Katalog Properti", icon: Home },
-    { href: "/transactions/trx-88129", label: "Pelacakan 8 Tahap", icon: Clock },
-    { href: "/referral", label: "Pohon Komisi 5-Level", icon: GitFork },
-    { href: "/wallet", label: "Buku Besar & Pajak", icon: Wallet },
-    { href: "/upgrade", label: "Upgrade Kemitraan", icon: Zap },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/referral", label: "Team Network & Link", icon: Link2 },
+    { href: "/wallet", label: "Komisi & Buku Besar", icon: Wallet },
+    { href: "/transactions/trx-88129", label: "Transaksi & KPR", icon: Clock },
+    { href: "/catalog", label: "Target Rumah Impian", icon: Target },
+    { href: "/upgrade", label: "Lisensi Agency", icon: Zap },
+    { href: "/kyc", label: "Profil & KYC Member", icon: UserCheck },
   ];
 
   const developerLinks = [
@@ -89,84 +95,90 @@ export function Sidebar() {
   const activeLinks = isAdmin ? adminLinks : isDeveloper ? developerLinks : userLinks;
 
   return (
-    <aside suppressHydrationWarning className="w-60 bg-white border-r border-[#E2E8F0] min-h-[calc(100vh-56px)] p-3.5 flex flex-col justify-between shrink-0 hidden lg:flex">
-      <div className="flex flex-col gap-4">
-        {/* Portal Section Label */}
-        <div>
-          <div className="flex items-center justify-between px-2.5 mb-2">
-            <span className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">
-              {isAdmin ? "Panel Admin" : isDeveloper ? "Portal Developer" : "Portal Konsumen"}
-            </span>
-            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${
-              isAdmin
-                ? "bg-[#0F172A] text-white border-[#0F172A]"
-                : isDeveloper
-                ? "bg-[#F8FAFC] text-[#005CE6] border-[#005CE6]/30"
-                : "bg-[#F8FAFC] text-[#005CE6] border-[#E2E8F0]"
-            }`}>
-              {currentSession.role}
-            </span>
+    <aside
+      suppressHydrationWarning
+      className="w-64 bg-gradient-to-b from-[#005CE6] via-[#0044B4] to-[#002D7A] text-white min-h-[calc(100vh-56px)] p-4 flex flex-col justify-between shrink-0 hidden lg:flex"
+    >
+      <div className="flex flex-col gap-5">
+        {/* Top Portal Identity */}
+        <div className="flex items-center justify-between px-2 pb-3 border-b border-white/15">
+          <div className="flex flex-col">
+            <span className="text-sm font-extrabold tracking-tight text-white">roomakita.com</span>
+            <span className="text-[10px] text-blue-100">— Cara Baru Punya Rumah</span>
           </div>
-
-          <nav className="flex flex-col gap-0.5">
-            {activeLinks.map((item) => {
-              const Icon = item.icon;
-              const isActive =
-                pathname === item.href ||
-                (item.href !== "/dashboard" && pathname.startsWith(item.href));
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-medium transition-colors",
-                    isActive
-                      ? "bg-[#F8FAFC] text-[#005CE6] font-bold border border-[#005CE6]/20"
-                      : "text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
-                  )}
-                >
-                  <Icon className={cn("w-4 h-4", isActive ? "text-[#005CE6]" : "text-[#64748B]")} />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
+          <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-white/15 text-white border border-white/25 uppercase">
+            {currentSession.role}
+          </span>
         </div>
 
-        {/* Switch to other role quick button */}
-        <div className="pt-2 border-t border-[#E2E8F0]">
+        {/* Navigation Links */}
+        <nav className="flex flex-col gap-1">
+          {activeLinks.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/dashboard" && pathname.startsWith(item.href));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all",
+                  isActive
+                    ? "bg-[#1D74F5] text-white shadow-sm border border-white/25"
+                    : "text-blue-100 hover:text-white hover:bg-white/10"
+                )}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Secondary Actions */}
+        <div className="pt-3 border-t border-white/15 flex flex-col gap-1.5">
+          <Link
+            href="/login"
+            className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-blue-100 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            <HelpCircle className="w-4 h-4 shrink-0" />
+            <span>Bantuan &amp; FAQ</span>
+          </Link>
           <button
             type="button"
             onClick={handleSwitchRole}
-            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-[11px] font-semibold text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A] border border-dashed border-[#CBD5E1] transition-colors cursor-pointer"
+            className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-semibold text-blue-100 hover:text-white hover:bg-white/10 border border-dashed border-white/25 transition-colors cursor-pointer"
           >
-            <span className="flex items-center gap-1.5">
-              <RefreshCw className="w-3 h-3 text-[#005CE6]" />
+            <span className="flex items-center gap-2">
+              <RefreshCw className="w-3.5 h-3.5" />
               Beralih ke {isAdmin ? "Developer" : isDeveloper ? "Customer" : "Admin"}
             </span>
-            <span className="text-[9px] text-[#94A3B8]">Switch</span>
+            <span className="text-[9px] opacity-75">Switch</span>
           </button>
         </div>
       </div>
 
-      {/* User Info & Logout Footer Card */}
-      <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col gap-2.5">
-        <div className="flex items-center justify-between">
-          <div className="flex flex-col">
-            <span className="text-xs font-bold text-[#0F172A] line-clamp-1">{currentSession.fullName}</span>
-            <span className="text-[10px] text-[#64748B]">@{currentSession.salokaId}</span>
+      {/* Bottom Tier Card + Logout */}
+      <div className="flex flex-col gap-2.5 pt-4">
+        <div className="p-3 rounded-xl bg-[#0A2558]/60 border border-white/15 flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0">
+            <Crown className="w-4 h-4 text-amber-300" />
           </div>
-          <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded border uppercase ${
-            isAdmin ? "bg-[#0F172A] text-white border-[#0F172A]" : "bg-[#F8FAFC] text-[#005CE6] border-[#E2E8F0]"
-          }`}>
-            {currentSession.role}
-          </span>
+          <div className="min-w-0">
+            <span className="text-xs font-bold text-white block truncate">
+              {isAdmin ? "Admin Back-Office" : isDeveloper ? "Developer Partner" : "Member Affiliate"}
+            </span>
+            <span className="text-[10px] text-blue-200 block truncate">
+              {isAdmin ? "Four-Eyes Checker" : isDeveloper ? "Verified Builder" : "Silver Tier • " + currentSession.fullName}
+            </span>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-bold transition-colors cursor-pointer shadow-2xs"
+          className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-white/10 hover:bg-red-500/80 text-white border border-white/20 text-xs font-bold transition-colors cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           Keluar (Logout)

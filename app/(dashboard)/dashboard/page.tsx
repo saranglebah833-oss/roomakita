@@ -21,24 +21,47 @@ import {
 import { formatRupiah } from "@/lib/format";
 import {
   Wallet,
-  ShieldCheck,
   CheckCircle2,
-  Clock,
-  ArrowRight,
   UserPlus,
   ArrowDownToLine,
-  Building,
-  Layers,
   ChevronRight,
   Bookmark,
   MapPin,
+  Bell,
+  Target,
+  Users,
+  TrendingUp,
+  Copy,
+  Check,
+  Share2,
+  QrCode,
+  Info,
+  Building,
+  Layers,
 } from "lucide-react";
+
+const COMMISSION_CHART = [
+  { month: "Ags", val: 15, amount: "Rp 15.000.000" },
+  { month: "Sep", val: 22, amount: "Rp 22.000.000" },
+  { month: "Okt", val: 29, amount: "Rp 29.000.000" },
+  { month: "Nov", val: 38, amount: "Rp 38.000.000" },
+  { month: "Des", val: 48, amount: "Rp 48.000.000" },
+  { month: "Jan", val: 68, amount: "Rp 70.000.000", highlight: true },
+];
+
+const RECENT_COMMISSIONS = [
+  { date: "20 Jan 2025", property: "Green Residence Bandung", value: 200_000_000, commission: 10_000_000, status: "Selesai" },
+  { date: "18 Jan 2025", property: "Bukit Asri Residence", value: 200_000_000, commission: 10_000_000, status: "Selesai" },
+  { date: "15 Jan 2025", property: "Taman Cendana City", value: 200_000_000, commission: 10_000_000, status: "Selesai" },
+];
 
 export default function DashboardOverviewPage() {
   const [mounted, setMounted] = useState(false);
   const [session, setSession] = useState<AuthSession>(USER_ACCOUNT);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [savedKavlings, setSavedKavlings] = useState<string[]>([]);
+  const [copied, setCopied] = useState(false);
+  const [chartRange, setChartRange] = useState("6 Bulan Terakhir");
 
   useEffect(() => {
     setMounted(true);
@@ -60,8 +83,8 @@ export default function DashboardOverviewPage() {
 
   const currentSession = mounted ? session : USER_ACCOUNT;
   const isDeveloper = currentSession.role === "DEVELOPER";
-  const user = INITIAL_USERS[0]; // Mochammad Sayyid fallback metrics
-  const activeTrx = INITIAL_TRANSACTIONS[0]; // trx-88129 (SP3K_BANK)
+  const user = INITIAL_USERS[0];
+  const activeTrx = INITIAL_TRANSACTIONS[0];
   const activeProperty = INITIAL_PROPERTIES[0];
 
   const devCompany = currentSession.developerCompany || "PT Saloka Graha Perkasa";
@@ -80,301 +103,418 @@ export default function DashboardOverviewPage() {
   );
   const savedProperties = INITIAL_PROPERTIES.filter((p) => savedIds.includes(p.id));
 
+  const affiliateUrl = `https://roomakita.com/aff/${currentSession.salokaId || "member"}`;
+  const handleCopyLink = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(affiliateUrl);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
-    <div className="flex flex-col gap-6 w-full">
-      {/* Sub-header & Action Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between pb-5 border-b border-[#E2E8F0] gap-4">
-        <div className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl md:text-2xl font-bold text-[#0F172A] tracking-tight">
-              Selamat Datang, {currentSession.fullName}
-            </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-semibold bg-[#F8FAFC] text-[#005CE6] border border-[#005CE6]/20">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#005CE6]" />
-              {isDeveloper ? "Developer Partner Terverifikasi" : "Customer & Agency Partner"}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-            <span className="w-2 h-2 rounded-full bg-[#005CE6]" />
-            <span>Sinkronisasi Saloka Core: Real-time Escrow Sync</span>
-            <span className="text-[#CBD5E1]">•</span>
-            <span>{currentSession.email}</span>
-          </div>
+    <div className="flex flex-col gap-5 w-full">
+      {/* Top Header Bar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-[#E2E8F0]">
+        <div>
+          <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+            {isDeveloper ? "Dashboard Developer" : "Dashboard Member"}
+          </h1>
+          <p className="text-xs text-[#64748B] mt-0.5">
+            Selamat datang, <strong className="text-[#0F172A]">{currentSession.fullName}</strong>
+          </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/referral"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold border border-[#E2E8F0] shadow-xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold border border-[#E2E8F0] transition-colors"
           >
-            <UserPlus className="w-3.5 h-3.5 text-[#0099E5]" />
+            <UserPlus className="w-3.5 h-3.5 text-[#005CE6]" />
             + Daftarkan Referral
           </Link>
           <Link
             href="/wallet"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#0099E5] hover:bg-[#0084C7] text-white text-xs font-semibold shadow-xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#005CE6] hover:bg-[#0047B3] text-white text-xs font-semibold transition-colors"
           >
             <ArrowDownToLine className="w-3.5 h-3.5" />
             Tarik Saldo
           </Link>
-        </div>
-      </div>
-
-      {/* 4 Flat Bento Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Saldo Dompet */}
-        <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 flex flex-col justify-between shadow-xs">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col">
-              <span className="text-xs text-[#64748B] font-medium">Total Saldo Dompet</span>
-              <div className="text-xl font-bold text-[#0F172A] mt-1 num-tabular tracking-tight">
-                {formatRupiah(user.walletBalance)}
+          <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-[#E2E8F0]">
+            <div className="w-8 h-8 rounded-full bg-white border border-[#E2E8F0] flex items-center justify-center text-[#0F172A]">
+              <Bell className="w-4 h-4" />
+            </div>
+            <div className="flex items-center gap-2 bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1">
+              <div className="w-7 h-7 rounded-full bg-[#005CE6] text-white text-[11px] font-bold flex items-center justify-center">
+                {currentSession.fullName.slice(0, 2).toUpperCase()}
+              </div>
+              <div className="text-left leading-tight">
+                <span className="text-xs font-bold text-[#0F172A] block truncate max-w-[120px]">{currentSession.fullName}</span>
+                <span className="text-[10px] text-[#64748B]">{isDeveloper ? "Developer Partner" : "Member Affiliate"}</span>
               </div>
             </div>
-            <div className="w-8 h-8 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-[#0099E5] flex items-center justify-center">
-              <Wallet className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] flex flex-col gap-1 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" />
-                Vested & Siap Tarik
-              </span>
-              <Link href="/wallet" className="text-[#0099E5] font-semibold hover:underline text-[11px]">
-                Tarik →
-              </Link>
-            </div>
-            <span className="text-[11px] text-[#64748B]">BCA •••• 8291 (An. Mochammad Sayyid)</span>
-          </div>
-        </div>
-
-        {/* Card 2: Escrow */}
-        <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 flex flex-col justify-between shadow-xs">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col">
-              <span className="text-xs text-[#64748B] font-medium">Komisi Pending & Escrow</span>
-              <div className="text-xl font-bold text-[#0F172A] mt-1 num-tabular tracking-tight">
-                {formatRupiah(user.pendingEscrow)}
-              </div>
-            </div>
-            <div className="w-8 h-8 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-amber-600 flex items-center justify-center">
-              <Clock className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] flex flex-col gap-1 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-amber-800 font-medium">Tahap 4/8 SP3K Bank</span>
-              <span className="text-[#64748B] text-[11px]">1 Unit Berjalan</span>
-            </div>
-            <div className="w-full bg-[#E2E8F0] h-1 rounded-full overflow-hidden">
-              <div className="bg-[#0099E5] h-full w-1/2" />
-            </div>
-          </div>
-        </div>
-
-        {/* Card 3: Membership Status */}
-        <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 flex flex-col justify-between shadow-xs">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col">
-              <span className="text-xs text-[#64748B] font-medium">Status Kemitraan</span>
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-xl font-bold text-[#0F172A]">Level 3</span>
-                <span className="text-[10px] font-semibold bg-[#F1F5F9] text-[#006397] px-1.5 py-0.5 rounded border border-[#E2E8F0] uppercase">
-                  Agency Active
-                </span>
-              </div>
-            </div>
-            <div className="w-8 h-8 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-[#0099E5] flex items-center justify-center">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] flex flex-col gap-1 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-[#64748B]">Jaringan 5-Level</span>
-              <span className="text-emerald-700 font-semibold">Aktif 98 Mitra</span>
-            </div>
-            <span className="text-[11px] text-[#64748B]">1 closing lagi ke Level 4</span>
-          </div>
-        </div>
-
-        {/* Card 4: Unit Dibooking */}
-        <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 flex flex-col justify-between shadow-xs">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col">
-              <span className="text-xs text-[#64748B] font-medium">Unit Dibooking</span>
-              <div className="text-xl font-bold text-[#0F172A] mt-1 tracking-tight">
-                2 Unit Aktif
-              </div>
-            </div>
-            <div className="w-8 h-8 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-[#FF7A00] flex items-center justify-center">
-              <Building className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] flex flex-col gap-1 text-xs">
-            <span className="text-[11px] font-semibold text-[#FF7A00]">
-              Tersisa 114 hari (Hold 6 Bln)
-            </span>
-            <span className="text-[11px] text-[#64748B] truncate">
-              Grand Saloka (B3-12 & A1-04)
-            </span>
           </div>
         </div>
       </div>
 
-      {/* Main Grid: Left (8 cols) & Right (4 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column (8 cols): Pipeline Stepper & Append-Only Ledger */}
-        <div className="lg:col-span-8 flex flex-col gap-6 min-w-0">
-          {/* Active Unit Booking Header + Stage Stepper */}
-          <div className="bg-white rounded-lg border border-[#E2E8F0] p-5 shadow-xs flex flex-col gap-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#E2E8F0] gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#F8FAFC] text-[#006397] border border-[#E2E8F0]">
-                    Unit Prioritas Saloka
-                  </span>
-                  <span className="text-xs text-[#64748B]">ID: SLK-GR-B3-12</span>
-                </div>
-                <h2 className="text-base font-bold text-[#0F172A] mt-1 tracking-tight">
-                  {activeProperty.title}
-                </h2>
-                <p className="text-xs text-[#64748B]">
-                  Developer: {activeProperty.developer} • Konsumen: Rudi Hermawan
-                </p>
-              </div>
-
-              <div className="flex flex-col items-start sm:items-end">
-                <span className="px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 text-xs font-semibold border border-emerald-200">
-                  Hak Tahan 6 Bulan Aktif (Rp 300.000)
-                </span>
-                <span className="text-[11px] text-[#64748B] mt-0.5">
-                  Kadaluarsa: 114 Hari Tersisa
-                </span>
-              </div>
-            </div>
-
-            {/* Linear Step Tracker */}
-            <StageStepper
-              currentStage={activeTrx.currentStage}
-              transactionId={activeTrx.id}
-              isInteractive={true}
+      {/* Hero Card: Target Rumah Impian Saya + Pencapaian Komisi */}
+      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        {/* Left: Target House */}
+        <div className="lg:col-span-7 p-4 md:p-5 flex flex-col sm:flex-row items-center gap-5">
+          <div className="w-full sm:w-56 h-40 rounded-xl overflow-hidden border border-[#E2E8F0] shrink-0 bg-[#F8FAFC]">
+            <img
+              src={activeProperty.imageUrl}
+              alt="Target Rumah Impian"
+              className="w-full h-full object-cover"
             />
           </div>
-
-          {/* Append-Only Ledger Table Module */}
-          <LedgerTable
-            entries={INITIAL_LEDGER_ENTRIES}
-            userNpwp={user.npwp}
-          />
+          <div className="flex flex-col gap-1.5 w-full">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-full bg-[#005CE6] text-white flex items-center justify-center shrink-0">
+                <Target className="w-3.5 h-3.5" />
+              </div>
+              <h2 className="text-sm md:text-base font-extrabold text-[#0F172A]">
+                Target Rumah Impian Saya
+              </h2>
+            </div>
+            <p className="text-xs font-semibold text-[#334155]">Tipe Rumah Minimalis</p>
+            <p className="text-xs text-[#64748B]">
+              Luas Bangunan 60 m² | Luas Tanah 96 m²
+            </p>
+            <div className="mt-2 pt-2 border-t border-[#E2E8F0]">
+              <span className="text-[11px] font-semibold text-[#64748B] block">Harga Rumah</span>
+              <span className="text-2xl md:text-3xl font-extrabold text-[#0F172A] num-tabular tracking-tight">
+                Rp200.000.000
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Right Column (4 cols): 5-Level Referral Summary & Quick Tools */}
-        <div className="lg:col-span-4 flex flex-col gap-5">
-          {/* 5-Level Referral Widget */}
-          <div className="bg-white rounded-lg border border-[#E2E8F0] p-5 shadow-xs flex flex-col gap-4">
-            <div className="flex items-start justify-between pb-3 border-b border-[#E2E8F0]">
-              <div>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#006397] uppercase tracking-tight bg-[#F8FAFC] px-2 py-0.5 rounded border border-[#E2E8F0]">
-                  <Layers className="w-3 h-3" />
-                  Komisi Berjenjang
-                </span>
-                <h3 className="text-sm font-bold text-[#0F172A] mt-1 tracking-tight">
-                  Jaringan Referral 5-Level
-                </h3>
-              </div>
-              <div className="text-right">
-                <span className="text-[10px] text-[#64748B] block">Total Akumulasi</span>
-                <span className="text-xs font-bold text-[#0F172A] num-tabular">
-                  Rp 27.450.000
-                </span>
+        {/* Right: Pencapaian Komisi */}
+        <div className="lg:col-span-5 bg-[#F8FAFC] border-t lg:border-t-0 lg:border-l border-[#E2E8F0] p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
+                Pencapaian Komisi <Info className="w-3.5 h-3.5 text-[#64748B]" />
+              </span>
+            </div>
+            <div className="text-3xl font-extrabold text-[#16A34A] mt-1 num-tabular">
+              35,00%
+            </div>
+          </div>
+
+          {/* Progress bar */}
+          <div className="flex flex-col gap-1">
+            <div className="w-full h-6 rounded-full bg-white border border-[#E2E8F0] p-0.5 overflow-hidden flex items-center">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#16A34A] to-[#22C55E] flex items-center justify-center px-2.5 text-[11px] font-bold text-white"
+                style={{ width: "38%" }}
+              >
+                Rp70.000.000
               </div>
             </div>
-
-            {/* High-density tier items */}
-            <div className="flex flex-col gap-2">
-              {[
-                { lvl: 1, name: "Level 1 (Direct Agency)", rate: "50% Pool", members: 12, amount: "Rp 14.200.000" },
-                { lvl: 2, name: "Level 2 (Mitra Lapangan)", rate: "25% Pool", members: 28, amount: "Rp 7.800.000" },
-                { lvl: 3, name: "Level 3 (Sub-Mitra)", rate: "12.5% Pool", members: 34, amount: "Rp 3.450.000" },
-                { lvl: 4, name: "Level 4 (Jaringan Afiliasi)", rate: "6.25% Pool", members: 16, amount: "Rp 1.150.000" },
-                { lvl: 5, name: "Level 5 (Basis Anggota)", rate: "6.25% Pool", members: 8, amount: "Rp 850.000" },
-              ].map((tier) => (
-                <div
-                  key={tier.lvl}
-                  className="p-2.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between text-xs"
-                >
-                  <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 rounded bg-white border border-[#CBD5E1] text-[#0F172A] font-bold text-[11px] flex items-center justify-center">
-                      L{tier.lvl}
-                    </div>
-                    <div>
-                      <span className="font-semibold text-[#0F172A] block leading-tight">
-                        {tier.name}
-                      </span>
-                      <span className="text-[10px] text-[#64748B]">
-                        {tier.rate} • {tier.members} Member
-                      </span>
-                    </div>
-                  </div>
-                  <span className="font-bold text-[#0F172A] num-tabular">
-                    {tier.amount}
-                  </span>
-                </div>
-              ))}
+            <div className="flex justify-end text-[11px] font-semibold text-[#64748B] num-tabular">
+              Rp200.000.000
             </div>
+          </div>
 
+          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#E2E8F0]">
+            <div>
+              <span className="text-[11px] text-[#64748B] block">Komisi Terkumpul</span>
+              <span className="text-sm font-extrabold text-[#16A34A] num-tabular">Rp70.000.000</span>
+            </div>
+            <div className="text-right">
+              <span className="text-[11px] text-[#64748B] block">Sisa Target</span>
+              <span className="text-sm font-extrabold text-[#0F172A] num-tabular">Rp130.000.000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 4 KPI Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex items-center gap-3.5 shadow-xs">
+          <div className="w-11 h-11 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#005CE6] flex items-center justify-center shrink-0">
+            <Wallet className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-xs text-[#64748B] font-medium block">Total Komisi</span>
+            <span className="text-lg font-extrabold text-[#0F172A] num-tabular">Rp70.000.000</span>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex items-center gap-3.5 shadow-xs">
+          <div className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-xs text-[#64748B] font-medium block">Total Transaksi</span>
+            <span className="text-lg font-extrabold text-[#0F172A] num-tabular">14 Unit</span>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex items-center gap-3.5 shadow-xs">
+          <div className="w-11 h-11 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#005CE6] flex items-center justify-center shrink-0">
+            <Users className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-xs text-[#64748B] font-medium block">Total Jaringan (Team)</span>
+            <span className="text-lg font-extrabold text-[#0F172A] num-tabular">128 Member</span>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex items-center gap-3.5 shadow-xs">
+          <div className="w-11 h-11 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#005CE6] flex items-center justify-center shrink-0">
+            <TrendingUp className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-xs text-[#64748B] font-medium block">Potensi Komisi Tim</span>
+            <span className="text-lg font-extrabold text-[#0F172A] num-tabular">Rp28.500.000</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Middle 2-Column Row: Link Affiliate Saya & Team Network */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Link Affiliate Saya */}
+        <div className="lg:col-span-5 bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-2">
+              <Share2 className="w-4 h-4 text-[#005CE6]" />
+              Link Affiliate Saya
+            </h3>
+            <p className="text-xs text-[#64748B] mt-1">
+              Bagikan link ini untuk mendapatkan komisi dari setiap transaksi properti.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2">
+            <span className="text-xs font-medium text-[#0F172A] truncate flex-1">{affiliateUrl}</span>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              title="Salin Link"
+              className="p-1.5 rounded bg-white border border-[#E2E8F0] hover:border-[#005CE6] text-[#0F172A] cursor-pointer transition-colors"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="flex-1 py-2 px-4 rounded-lg bg-[#005CE6] hover:bg-[#0047B3] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              {copied ? "Link Tersalin!" : "Bagikan Link"}
+            </button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent("Cek properti pilihan di RoomaKita: " + affiliateUrl)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+            >
+              WA
+            </a>
             <Link
               href="/referral"
-              className="w-full py-2 rounded-md bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-semibold text-center border border-[#E2E8F0] transition-colors flex items-center justify-center gap-1 cursor-pointer"
+              className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#005CE6] text-[#0F172A]"
+              title="Lihat QR & Pohon Referral"
             >
-              Buka Silsilah Pohon Lengkap
-              <ArrowRight className="w-3.5 h-3.5" />
+              <QrCode className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Team Network Mini Tree */}
+        <div className="lg:col-span-7 bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-2">
+              <Users className="w-4 h-4 text-[#005CE6]" />
+              Team Network
+            </h3>
+            <Link href="/referral" className="text-xs font-bold text-[#005CE6] hover:underline flex items-center gap-0.5">
+              Lihat Detail <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          {/* Quick Links Card */}
-          <div className="p-4 rounded-lg bg-white border border-[#E2E8F0] shadow-xs flex flex-col gap-2.5">
-            <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-tight">
-              Akses Cepat Kemitraan
-            </h4>
-            <div className="flex flex-col gap-1.5">
-              <Link
-                href="/upgrade"
-                className="p-2.5 rounded-md bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] flex items-center justify-between text-xs font-semibold text-[#0F172A] transition-colors"
-              >
-                <span>Upgrade Lisensi Agency</span>
-                <ChevronRight className="w-4 h-4 text-[#64748B]" />
-              </Link>
-              <Link
-                href="/kyc"
-                className="p-2.5 rounded-md bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] flex items-center justify-between text-xs font-semibold text-[#0F172A] transition-colors"
-              >
-                <span>Verifikasi e-KYC Dukcapil</span>
-                <ChevronRight className="w-4 h-4 text-[#64748B]" />
-              </Link>
-              <Link
-                href="/approvals"
-                className="p-2.5 rounded-md bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] flex items-center justify-between text-xs font-semibold text-[#0F172A] transition-colors"
-              >
-                <span>Konsol Approval Four-Eyes</span>
-                <ChevronRight className="w-4 h-4 text-[#64748B]" />
-              </Link>
+          <div className="flex flex-col items-center gap-3">
+            {/* Root Node */}
+            <div className="px-4 py-2 rounded-xl bg-[#F8FAFC] border border-[#005CE6]/40 flex items-center gap-2.5 shadow-2xs">
+              <div className="w-7 h-7 rounded-full bg-[#005CE6] text-white text-[11px] font-bold flex items-center justify-center">
+                {currentSession.fullName.slice(0, 2).toUpperCase()}
+              </div>
+              <div className="text-left leading-tight">
+                <span className="text-xs font-bold text-[#0F172A] block">Anda</span>
+                <span className="text-[10px] text-[#64748B]">({currentSession.fullName})</span>
+              </div>
+            </div>
+
+            {/* Connector lines */}
+            <div className="w-2/3 h-3 border-t border-x border-[#CBD5E1] rounded-t-md" />
+
+            {/* 3 Levels */}
+            <div className="grid grid-cols-3 gap-3 w-full">
+              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-white border border-[#E2E8F0] text-[#005CE6] flex items-center justify-center shrink-0">
+                  <Users className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-[#0F172A] block">Level 1</span>
+                  <span className="text-[11px] text-[#64748B] font-semibold">12 Member</span>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-white border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
+                  <Users className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-[#0F172A] block">Level 2</span>
+                  <span className="text-[11px] text-[#64748B] font-semibold">48 Member</span>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] flex items-center justify-center shrink-0">
+                  <Users className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-[#0F172A] block">Level 3</span>
+                  <span className="text-[11px] text-[#64748B] font-semibold">68 Member</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Bottom 2-Column Row: Transaksi Terbaru & Perkembangan Komisi */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Transaksi Terbaru */}
+        <div className="lg:col-span-6 bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-[#0F172A]">Transaksi Terbaru</h3>
+            <Link href="/transactions/trx-88129" className="text-xs font-bold text-[#005CE6] hover:underline flex items-center gap-0.5">
+              Lihat Semua <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-[#F8FAFC] text-[#64748B] border-b border-[#E2E8F0]">
+                  <th className="py-2 px-2.5 font-semibold">Tanggal</th>
+                  <th className="py-2 px-2.5 font-semibold">Properti</th>
+                  <th className="py-2 px-2.5 font-semibold">Nilai Transaksi</th>
+                  <th className="py-2 px-2.5 font-semibold">Komisi Anda</th>
+                  <th className="py-2 px-2.5 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1F5F9]">
+                {RECENT_COMMISSIONS.map((row) => (
+                  <tr key={row.date + row.property} className="hover:bg-[#F8FAFC]">
+                    <td className="py-2.5 px-2.5 text-[#64748B] whitespace-nowrap">{row.date}</td>
+                    <td className="py-2.5 px-2.5 font-semibold text-[#0F172A]">{row.property}</td>
+                    <td className="py-2.5 px-2.5 num-tabular text-[#0F172A]">{formatRupiah(row.value)}</td>
+                    <td className="py-2.5 px-2.5 num-tabular font-bold text-[#0F172A]">{formatRupiah(row.commission)}</td>
+                    <td className="py-2.5 px-2.5">
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                        {row.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Perkembangan Komisi Chart */}
+        <div className="lg:col-span-6 bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-[#005CE6]" />
+              Perkembangan Komisi
+            </h3>
+            <select
+              value={chartRange}
+              onChange={(e) => setChartRange(e.target.value)}
+              aria-label="Rentang Grafik Komisi"
+              className="text-[11px] font-semibold bg-[#F8FAFC] border border-[#E2E8F0] rounded-md px-2.5 py-1 text-[#0F172A]"
+            >
+              <option>6 Bulan Terakhir</option>
+              <option>12 Bulan Terakhir</option>
+            </select>
+          </div>
+
+          <div className="flex items-end justify-between gap-3 h-40 pt-6 border-b border-[#E2E8F0] px-2">
+            {COMMISSION_CHART.map((bar) => (
+              <div key={bar.month} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end relative">
+                {bar.highlight && (
+                  <span className="absolute -top-5 px-2 py-0.5 rounded bg-[#16A34A] text-white text-[10px] font-bold whitespace-nowrap shadow-xs">
+                    {bar.amount}
+                  </span>
+                )}
+                <div
+                  className="w-full max-w-[42px] rounded-t-md bg-gradient-to-t from-[#16A34A] to-[#4ADE80] transition-all"
+                  style={{ height: `${bar.val}%` }}
+                  title={`${bar.month}: ${bar.amount}`}
+                />
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center justify-between px-2 text-[11px] font-semibold text-[#64748B]">
+            {COMMISSION_CHART.map((bar) => (
+              <span key={bar.month} className="flex-1 text-center">{bar.month}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Preserved Existing Features: 8-Stage KPR Tracker + Ledger + Role Portfolio */}
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+          <div className="flex items-center gap-2">
+            <Building className="w-4 h-4 text-[#005CE6]" />
+            <div>
+              <h3 className="text-sm font-bold text-[#0F172A]">Pelacakan Progres KPR 8 Tahap ({activeProperty.title})</h3>
+              <p className="text-xs text-[#64748B]">Transparansi status transaksi #{activeTrx.id} hingga BAST serah kunci</p>
+            </div>
+          </div>
+          <Link href={`/transactions/${activeTrx.id}`} className="text-xs font-bold text-[#005CE6] hover:underline">
+            Detail Tahapan →
+          </Link>
+        </div>
+        <StageStepper currentStage={activeTrx.currentStage} />
+      </div>
+
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col gap-4">
+        <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+          <div className="flex items-center gap-2">
+            <Layers className="w-4 h-4 text-[#005CE6]" />
+            <div>
+              <h3 className="text-sm font-bold text-[#0F172A]">Mutasi Buku Besar &amp; Pajak PPh 21</h3>
+              <p className="text-xs text-[#64748B]">Ringkasan saldo dompet {formatRupiah(user.walletBalance)} • Pending Escrow {formatRupiah(user.pendingEscrow)}</p>
+            </div>
+          </div>
+          <Link href="/wallet" className="text-xs font-bold text-[#005CE6] hover:underline">
+            Buka Buku Besar →
+          </Link>
+        </div>
+        <LedgerTable entries={INITIAL_LEDGER_ENTRIES.slice(0, 4)} />
       </div>
 
       {/* Role-Specific Portfolio Section (Developer Projects OR Customer Saved Units) */}
       {isDeveloper ? (
-        <div className="bg-white rounded-lg border border-[#E2E8F0] p-5 shadow-xs flex flex-col gap-4">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
             <div>
               <h3 className="text-sm font-bold text-[#0F172A]">Proyek &amp; Performa Kavling Milik ({devCompany})</h3>
               <p className="text-xs text-[#64748B]">Ringkasan real-time dari seluruh siteplan proyek yang Anda kelola</p>
             </div>
             <div className="flex items-center gap-2 text-xs font-bold">
-              <span className="px-2.5 py-1 rounded bg-[#F8FAFC] text-[#005CE6] border border-[#005CE6]/20">
+              <span className="px-2.5 py-1 rounded bg-[#F8FAFC] text-[#005CE6] border border-[#E2E8F0]">
                 {devTotals.available} Tersedia
               </span>
               <span className="px-2.5 py-1 rounded bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0]">
@@ -424,7 +564,7 @@ export default function DashboardOverviewPage() {
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-lg border border-[#E2E8F0] p-5 shadow-xs flex flex-col gap-4">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex flex-col gap-4">
           <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
             <div className="flex items-center gap-2">
               <Bookmark className="w-4 h-4 text-[#005CE6]" />
