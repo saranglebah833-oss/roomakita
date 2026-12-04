@@ -47,7 +47,7 @@ export function AuthGuard({
   if (status === "forbidden") {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-12 text-center gap-2">
-        <p className="text-sm font-semibold text-[#0A2540]">Akses Portal Tidak Sesuai Peran</p>
+        <p className="text-sm font-semibold text-[#0F172A]">Akses Portal Tidak Sesuai Peran</p>
         <p className="text-xs text-[#64748B]">Mengalihkan Anda ke dashboard sesuai role akun...</p>
       </div>
     );

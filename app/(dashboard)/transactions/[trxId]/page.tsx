@@ -126,19 +126,19 @@ export default async function TransactionDetailPage({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 pt-3 border-t border-[#E2E8F0]">
-          <button
-            type="button"
-            className="flex-1 py-2 rounded-md bg-[#0099E5] hover:bg-[#0084C7] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+        <div className="flex items-center gap-2 pt-3 border-t border-[#DCEBF7]">
+          <Link
+            href={`/listing/${property.id}`}
+            className="flex-1 py-2 rounded-xl rk-btn-primary text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
           >
             <PhoneCall className="w-3.5 h-3.5" />
-            Hubungi Sales Officer
-          </button>
+            Detail &amp; Kontak Proyek
+          </Link>
           <Link
-            href="/approvals"
-            className="flex-1 py-2 rounded-md border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] text-center transition-colors"
+            href="/catalog"
+            className="flex-1 py-2 rounded-xl border border-[#DCEBF7] bg-white hover:bg-[#F4F9FE] text-xs font-bold text-[#0F172A] text-center transition-colors"
           >
-            Four-Eyes Signoff
+            Jelajahi Katalog Properti
           </Link>
         </div>
       </div>

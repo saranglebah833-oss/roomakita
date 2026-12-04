@@ -117,7 +117,7 @@ export function BookingFormClient({ property }: { property: DemoProperty }) {
             <option value="Bank Mandiri (Promo 5.5%)">Bank Mandiri (Promo 5.5% Fixed)</option>
             <option value="BCA KPR (Bunga 5.75%)">BCA KPR (Bunga 5.75% Fixed)</option>
             <option value="BRI KPR Subsidi / Komersil">BRI KPR Subsidi / Komersil</option>
-            <option value="BNI Griya Saloka">BNI Griya Saloka</option>
+            <option value="BNI Griya RoomaKita">BNI Griya RoomaKita</option>
           </select>
         </div>
 
@@ -127,7 +127,7 @@ export function BookingFormClient({ property }: { property: DemoProperty }) {
           </label>
           <div className="grid grid-cols-2 gap-2">
             {[
-              { id: "SALOKA_PAY", name: "Saloka Pay (Dompet)", desc: "Instan Saldo" },
+              { id: "SALOKA_PAY", name: "RoomaKita Pay (Dompet)", desc: "Instan Saldo" },
               { id: "VA_MANDIRI", name: "Virtual Account Mandiri", desc: "Verifikasi Otomatis" },
               { id: "VA_BCA", name: "Virtual Account BCA", desc: "Verifikasi Otomatis" },
               { id: "QRIS", name: "QRIS / E-Wallet", desc: "Scan Langsung" },
@@ -138,7 +138,7 @@ export function BookingFormClient({ property }: { property: DemoProperty }) {
                 onClick={() => setPaymentMethod(m.id)}
                 className={`p-2.5 rounded-md border text-left transition-colors cursor-pointer ${
                   paymentMethod === m.id
-                    ? "bg-[#F8FAFC] border-[#0099E5] text-[#006397]"
+                    ? "bg-[#E6F5FC] border-[#0091DA] text-[#0091DA]"
                     : "bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:bg-[#F1F5F9]"
                 }`}
               >
@@ -152,7 +152,7 @@ export function BookingFormClient({ property }: { property: DemoProperty }) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-2 w-full py-2.5 rounded-md bg-[#0099E5] hover:bg-[#0084C7] text-white text-xs font-semibold shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
+          className="mt-2 w-full py-2.5 rounded-md rk-btn-primary text-white text-xs font-semibold shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
         >
           {isSubmitting ? "Memproses Booking..." : "Bayar Booking Fee Rp 300.000 & Kunci Unit"}
           <ArrowRight className="w-4 h-4" />
@@ -171,7 +171,7 @@ export function BookingFormClient({ property }: { property: DemoProperty }) {
             />
             <div className="flex flex-col justify-between">
               <div>
-                <span className="text-[10px] font-bold text-[#0099E5]">
+                <span className="text-[10px] font-bold text-[#0091DA]">
                   {property.certificateType} Terverifikasi
                 </span>
                 <h3 className="text-xs font-bold text-[#0F172A] line-clamp-2">
@@ -199,7 +199,7 @@ export function BookingFormClient({ property }: { property: DemoProperty }) {
             </div>
             <div className="flex justify-between border-t border-[#E2E8F0] pt-2 text-sm font-bold text-[#0F172A]">
               <span>Total Bayar Sekarang</span>
-              <span className="text-[#0099E5] num-tabular">Rp 300.000</span>
+              <span className="text-[#0091DA] num-tabular">Rp 300.000</span>
             </div>
           </div>
         </div>
@@ -207,9 +207,9 @@ export function BookingFormClient({ property }: { property: DemoProperty }) {
         <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2.5">
           <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
           <div>
-            <span className="font-bold block">Garansi Escrow Saloka</span>
+            <span className="font-bold block">Garansi Escrow RoomaKita</span>
             <p className="text-[11px] text-emerald-700 mt-0.5 leading-relaxed">
-              Jika permohonan KPR Anda tidak disetujui pihak bank, booking fee dikembalikan sesuai regulasi perlindungan konsumen Saloka.
+              Jika permohonan KPR Anda tidak disetujui pihak bank, booking fee dikembalikan sesuai regulasi perlindungan konsumen RoomaKita.
             </p>
           </div>
         </div>

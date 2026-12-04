@@ -4,37 +4,37 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   MapPin,
-  Building,
   Phone,
   Mail,
   Globe,
   MessageCircle,
-  LayoutGrid,
-  ArrowRight,
   Edit2,
   Save,
   Upload,
-  Plus,
-  Trash2,
-  CheckCircle2,
-  Bed,
-  Bath,
-  Maximize,
   RotateCcw,
+  Heart,
+  Maximize2,
+  BedDouble,
+  Bath,
+  Share2,
 } from "lucide-react";
 import { DemoProperty, DemoKavling } from "@/lib/data";
+import { getAuthSession } from "@/lib/auth";
 import { formatRupiah } from "@/lib/format";
 import { KprCalculator } from "@/components/modules/KprCalculator";
+import { useFavoriteModal } from "@/components/shared/FavoriteModalContext";
 
 interface Props {
   property: DemoProperty;
   kavlings: DemoKavling[];
 }
 
-export function PropertyDetailView({ property, kavlings }: Props) {
+export function PropertyDetailView({ property }: Props) {
   const storageKey = `prop_detail_${property.id}`;
+  const { savedIds, openFavoriteModal, showToast } = useFavoriteModal();
+  const isFav = savedIds.includes(property.id);
 
-  // Default values based on Sikumbang reference
+  // Default values based on Sikumbang & Reference Detail Properti
   const defaultData = {
     idLokasi: `PLI0320122026T002`,
     title: property.title,
@@ -43,8 +43,8 @@ export function PropertyDetailView({ property, kavlings }: Props) {
     kantor: {
       alamat: "JALAN EMPAT LIMA BLOK C RT.02/01, NOMOR 84, PELAIHARI, SARANG HALANG",
       telp: "081348444888",
-      email: "berkahanggaraputri@gmail.com",
-      website: "anugerah.residence",
+      email: "halo@roomakita.com",
+      website: "roomakita.com",
       whatsapp: "628115170077",
     },
     fotos: {
@@ -53,7 +53,7 @@ export function PropertyDetailView({ property, kavlings }: Props) {
       posisiTengah: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80",
     },
     tipeRumah: {
-      nama: `Tipe ${property.buildingArea} (${property.price <= 200_000_000 ? "subsidi" : "komersil"})`,
+      nama: property.type,
       harga: property.price,
       luasBangunan: property.buildingArea,
       luasLahan: property.landArea,
@@ -71,10 +71,13 @@ export function PropertyDetailView({ property, kavlings }: Props) {
 
   const [data, setData] = useState(defaultData);
   const [isEditing, setIsEditing] = useState(false);
-  const [activeTab, setActiveTab] = useState<"foto" | "peta">("foto");
+  const [canManage, setCanManage] = useState(false);
+  const [heroUrl, setHeroUrl] = useState(property.imageUrl);
 
-  // Load from localStorage on mount
+  // Load saved edits and check developer/admin edit authorization on mount
   useEffect(() => {
+    const s = getAuthSession();
+    setCanManage(s?.role === "DEVELOPER" || s?.role === "ADMIN");
     try {
       const saved = localStorage.getItem(storageKey);
       if (saved) setData(JSON.parse(saved));
@@ -120,211 +123,230 @@ export function PropertyDetailView({ property, kavlings }: Props) {
     reader.readAsDataURL(file);
   };
 
-  const subTotal = kavlings.filter((k) => k.kategori === "subsidi").length;
-  const subTerjual = kavlings.filter((k) => k.kategori === "subsidi" && k.status === "terjual").length;
-  const komTotal = kavlings.filter((k) => k.kategori === "komersil").length;
-  const komTerjual = kavlings.filter((k) => k.kategori === "komersil" && k.status === "terjual").length;
+  const galleryThumbnails = [
+    data.fotos.gerbang,
+    data.fotos.rumahContoh,
+    data.fotos.posisiTengah,
+    "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=800&q=80",
+  ];
+
+  const handleShare = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href);
+    }
+    showToast("Link Disalin!", "Tautan properti siap dibagikan.");
+  };
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Admin / User Edit Toggle Toolbar */}
-      <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 flex items-center justify-between shadow-xs">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-500" />
-          <span className="text-xs font-bold text-[#0F172A]">Mode Pengelolaan Data Perumahan</span>
-          <span className="text-[11px] text-[#64748B] hidden sm:inline">&bull; Bebas edit teks, foto & spesifikasi teknis</span>
+    <div className="flex flex-col gap-5">
+      {/* Developer / Admin Edit Toolbar (hidden from Guests and Members) */}
+      {canManage && (
+        <div className="rk-card p-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="text-xs font-bold text-[#0F172A]">Mode Pengelolaan Data Perumahan</span>
+          </div>
+          <div className="flex items-center gap-2">
+            {isEditing ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" /> Simpan Perubahan
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F172A] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="px-3 py-1.5 rounded-xl text-xs text-[#64748B] hover:bg-slate-100 cursor-pointer"
+                >
+                  Batal
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsEditing(true)}
+                className="px-3 py-1.5 rounded-xl rk-btn-primary text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Edit2 className="w-3.5 h-3.5" /> Edit &amp; Upload Data
+              </button>
+            )}
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          {isEditing ? (
-            <>
-              <button
-                type="button"
-                onClick={handleSave}
-                className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
-              >
-                <Save className="w-3.5 h-3.5" /> Simpan Perubahan
-              </button>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[#0F172A] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" /> Reset Default
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsEditing(false)}
-                className="px-3 py-1.5 rounded-md text-xs text-[#64748B] hover:bg-slate-100 cursor-pointer"
-              >
-                Batal
-              </button>
-            </>
-          ) : (
+      )}
+
+      {/* TOP TWO-COLUMN HERO (Exact match to showcase4/03_Detail-Properti & showcase2/03) */}
+      <div className="rk-card p-5 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Main Photo + 5 Thumbnails */}
+        <div className="lg:col-span-7 flex flex-col gap-3">
+          <div className="relative h-[260px] sm:h-[340px] rounded-2xl overflow-hidden bg-[#E6F5FC] border border-[#DCEBF7]">
+            <img src={heroUrl} alt={data.title} className="w-full h-full object-cover" />
             <button
               type="button"
-              onClick={() => setIsEditing(true)}
-              className="px-3 py-1.5 rounded-md bg-[#0099E5] hover:bg-[#0084C7] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+              onClick={() =>
+                openFavoriteModal({
+                  id: property.id,
+                  title: data.title,
+                  price: data.tipeRumah.harga,
+                  imageUrl: heroUrl,
+                })
+              }
+              aria-label="Tambah ke Favorit"
+              className={`absolute top-3.5 right-3.5 w-9 h-9 rounded-full flex items-center justify-center shadow-md cursor-pointer transition-colors ${
+                isFav
+                  ? "bg-[#0091DA] text-white"
+                  : "bg-white/95 text-[#0091DA] hover:bg-[#0091DA] hover:text-white"
+              }`}
             >
-              <Edit2 className="w-3.5 h-3.5" /> Edit & Upload Data
+              <Heart className={`w-4 h-4 ${isFav ? "fill-white" : ""}`} />
             </button>
-          )}
-        </div>
-      </div>
-
-      {/* TOP HEADER matching Sikumbang Screenshot 3 */}
-      <div className="bg-white rounded-lg border border-[#E2E8F0] p-6 shadow-xs flex flex-col lg:flex-row justify-between items-start gap-6">
-        <div className="flex-1 flex flex-col gap-2">
-          {isEditing ? (
-            <input
-              type="text"
-              value={data.title}
-              onChange={(e) => setData({ ...data, title: e.target.value })}
-              className="text-2xl font-extrabold text-[#0F172A] border border-[#E2E8F0] p-2 rounded w-full"
-            />
-          ) : (
-            <h1 className="text-2xl md:text-3xl font-extrabold text-[#0F172A] tracking-tight">
-              {data.title.toUpperCase()}
-            </h1>
-          )}
-
-          <div className="flex flex-col gap-1 text-xs text-[#64748B]">
-            <p>
-              <strong className="text-[#0F172A]">ID Lokasi :</strong>{" "}
-              {isEditing ? (
-                <input
-                  type="text"
-                  value={data.idLokasi}
-                  onChange={(e) => setData({ ...data, idLokasi: e.target.value })}
-                  className="border border-[#E2E8F0] px-2 py-0.5 rounded text-xs ml-1"
-                />
-              ) : (
-                <span className="font-mono text-[#0099E5] font-semibold">{data.idLokasi}</span>
-              )}
-            </p>
-            <p>
-              <strong className="text-[#0F172A]">Lokasi :</strong>{" "}
-              {isEditing ? (
-                <input
-                  type="text"
-                  value={data.location}
-                  onChange={(e) => setData({ ...data, location: e.target.value })}
-                  className="border border-[#E2E8F0] px-2 py-0.5 rounded text-xs ml-1 w-full max-w-md"
-                />
-              ) : (
-                data.location
-              )}
-            </p>
-            <p>
-              <strong className="text-[#0F172A]">Pengembang :</strong>{" "}
-              {isEditing ? (
-                <input
-                  type="text"
-                  value={data.developer}
-                  onChange={(e) => setData({ ...data, developer: e.target.value })}
-                  className="border border-[#E2E8F0] px-2 py-0.5 rounded text-xs ml-1"
-                />
-              ) : (
-                data.developer
-              )}
-            </p>
-          </div>
-        </div>
-
-        {/* Status Rumah Box matching Screenshot 3 */}
-        <div className="w-full lg:w-80 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-4 flex flex-col gap-3">
-          <h3 className="text-sm font-bold text-[#0F172A] pb-2 border-b border-[#E2E8F0]">
-            Status Rumah
-          </h3>
-          <div className="flex flex-col gap-1.5 text-xs">
-            <div className="flex justify-between">
-              <span className="text-[#64748B]">Subsidi :</span>
-              <span className="font-bold text-[#0F172A]">{subTotal} Unit</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#64748B]">Terjual Subsidi :</span>
-              <span className="font-bold text-red-600">{subTerjual} Unit</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#64748B]">Komersil :</span>
-              <span className="font-bold text-[#0F172A]">{komTotal} Unit</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#64748B]">Terjual Komersil :</span>
-              <span className="font-bold text-red-600">{komTerjual} Unit</span>
-            </div>
           </div>
 
-          <Link
-            href={`/listing/${property.id}/siteplan`}
-            className="w-full py-2.5 rounded-md bg-[#0099E5] hover:bg-[#0084C7] text-white text-xs font-bold text-center transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer mt-1"
-          >
-            <LayoutGrid className="w-4 h-4" />
-            Lihat Siteplan Digital
-          </Link>
-        </div>
-      </div>
-
-      {/* SECTION TABS: Peta Lokasi | Foto Lokasi */}
-      <div className="bg-white rounded-lg border border-[#E2E8F0] p-6 shadow-xs flex flex-col gap-4">
-        <div className="flex items-center gap-6 border-b border-[#E2E8F0] pb-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab("foto")}
-            className={`text-sm font-bold pb-2 cursor-pointer transition-colors ${
-              activeTab === "foto"
-                ? "text-[#0099E5] border-b-2 border-[#0099E5]"
-                : "text-[#64748B] hover:text-[#0F172A]"
-            }`}
-          >
-            Foto Lokasi
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("peta")}
-            className={`text-sm font-bold pb-2 cursor-pointer transition-colors ${
-              activeTab === "peta"
-                ? "text-[#0099E5] border-b-2 border-[#0099E5]"
-                : "text-[#64748B] hover:text-[#0F172A]"
-            }`}
-          >
-            Peta Lokasi
-          </button>
-        </div>
-
-        {activeTab === "foto" ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[
-              { key: "gerbang" as const, title: "Foto Gerbang/Jalan Utama", url: data.fotos.gerbang },
-              { key: "rumahContoh" as const, title: "Foto Rumah Contoh", url: data.fotos.rumahContoh },
-              { key: "posisiTengah" as const, title: "Foto Posisi Tengah Lokasi", url: data.fotos.posisiTengah },
-            ].map((f) => (
-              <div key={f.key} className="flex flex-col gap-2">
-                <div className="relative rounded-lg overflow-hidden h-52 bg-[#E2E8F0] border border-[#E2E8F0]">
-                  <img src={f.url} alt={f.title} className="w-full h-full object-cover" />
-                  {isEditing && (
-                    <label className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center text-white text-xs font-bold cursor-pointer hover:bg-black/60">
-                      <Upload className="w-5 h-5 mb-1" /> Ganti Foto
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => e.target.files?.[0] && handleImageUpload(f.key, e.target.files[0])}
-                      />
-                    </label>
-                  )}
-                </div>
-                <p className="text-xs font-semibold text-[#0F172A] text-center">{f.title}</p>
-              </div>
+          <div className="grid grid-cols-5 gap-2.5">
+            {galleryThumbnails.map((url, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setHeroUrl(url)}
+                className={`h-16 sm:h-20 rounded-xl overflow-hidden border-2 cursor-pointer transition-all ${
+                  heroUrl === url ? "border-[#0091DA] shadow-xs" : "border-transparent opacity-80 hover:opacity-100"
+                }`}
+              >
+                <img src={url} alt={`${data.title} galeri ${idx + 1}`} className="w-full h-full object-cover" />
+              </button>
             ))}
           </div>
-        ) : (
-          <div className="h-64 rounded-lg bg-[#E2E8F0] border border-[#E2E8F0] flex items-center justify-center text-[#64748B] text-xs font-medium">
-            <div className="flex flex-col items-center gap-2">
-              <MapPin className="w-8 h-8 text-[#0099E5] animate-bounce" />
-              <span>Titik Koordinat Lokasi: {data.location}</span>
-            </div>
+        </div>
+
+        {/* Right: Primary Detail Card */}
+        <div className="lg:col-span-5 flex flex-col gap-4">
+          <div>
+            {isEditing ? (
+              <input
+                type="text"
+                value={data.title}
+                onChange={(e) => setData({ ...data, title: e.target.value })}
+                className="text-xl font-extrabold text-[#0F172A] border border-[#DCEBF7] p-2 rounded-xl w-full"
+              />
+            ) : (
+              <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                {data.title}
+              </h1>
+            )}
+            <p className="text-sm font-semibold text-[#64748B] mt-0.5">{data.location}</p>
+            <p className="text-2xl font-extrabold text-[#0091DA] num-tabular mt-2">
+              {formatRupiah(data.tipeRumah.harga)}
+            </p>
           </div>
-        )}
+
+          {/* 4 Quick Spec Badges */}
+          <div className="grid grid-cols-2 gap-2.5 py-3 border-y border-[#E6F5FC] text-xs font-bold text-[#0F172A]">
+            <span className="inline-flex items-center gap-2 bg-[#F4F9FE] border border-[#DCEBF7] px-3 py-2 rounded-xl">
+              <Maximize2 className="w-3.5 h-3.5 text-[#0091DA]" /> {data.tipeRumah.luasBangunan} m² Bangunan
+            </span>
+            <span className="inline-flex items-center gap-2 bg-[#F4F9FE] border border-[#DCEBF7] px-3 py-2 rounded-xl">
+              <Maximize2 className="w-3.5 h-3.5 text-[#0091DA]" /> {data.tipeRumah.luasLahan} m² Tanah
+            </span>
+            <span className="inline-flex items-center gap-2 bg-[#F4F9FE] border border-[#DCEBF7] px-3 py-2 rounded-xl">
+              <BedDouble className="w-3.5 h-3.5 text-[#0091DA]" /> {data.tipeRumah.kamarTidur} Kamar
+            </span>
+            <span className="inline-flex items-center gap-2 bg-[#F4F9FE] border border-[#DCEBF7] px-3 py-2 rounded-xl">
+              <Bath className="w-3.5 h-3.5 text-[#0091DA]" /> {data.tipeRumah.kamarMandi} Kamar Mandi
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            <Link
+              href={`/booking/${property.id}`}
+              className="w-full py-3 rounded-xl rk-btn-primary text-white text-xs font-extrabold text-center shadow-xs transition-all"
+            >
+              Ajukan Penawaran
+            </Link>
+            <button
+              type="button"
+              onClick={() =>
+                openFavoriteModal({
+                  id: property.id,
+                  title: data.title,
+                  price: data.tipeRumah.harga,
+                  imageUrl: heroUrl,
+                })
+              }
+              className="w-full py-2.5 rounded-xl bg-white hover:bg-[#F4F9FE] text-[#0F172A] border border-[#DCEBF7] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            >
+              <Heart className={`w-3.5 h-3.5 text-[#0091DA] ${isFav ? "fill-[#0091DA]" : ""}`} />
+              Tambah ke Favorit
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 pt-1">
+            <Link
+              href={`/listing/${property.id}/siteplan`}
+              className="flex-1 py-2 rounded-xl bg-[#E6F5FC] hover:bg-[#DCEBF7] text-[#0091DA] text-xs font-bold text-center transition-colors"
+            >
+              Siteplan Interaktif
+            </Link>
+            <button
+              type="button"
+              onClick={handleShare}
+              className="flex-1 py-2 rounded-xl bg-[#F4F9FE] hover:bg-[#E6F5FC] text-[#0F172A] border border-[#DCEBF7] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Share2 className="w-3.5 h-3.5" /> Bagikan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* DESKRIPSI, FASILITAS & LOKASI PROPERTI (Matching showcase4/03_Detail-Properti) */}
+      <div className="rk-card p-5 md:p-6 flex flex-col gap-5">
+        <div className="space-y-1.5">
+          <h2 className="text-sm font-extrabold text-[#0F172A]">Deskripsi</h2>
+          <p className="text-xs text-[#64748B] leading-relaxed">
+            {property.description ||
+              "Rumah modern dengan desain minimalis dan lokasi strategis di dalam cluster. Cocok untuk keluarga muda."}
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <h2 className="text-sm font-extrabold text-[#0F172A]">Fasilitas</h2>
+          <div className="flex flex-wrap gap-2">
+            {(property.features || ["Taman", "Keamanan 24 Jam", "Area Parkir"]).map((f) => (
+              <span
+                key={f}
+                className="px-3.5 py-1.5 rounded-xl bg-[#F4F9FE] border border-[#DCEBF7] text-xs font-semibold text-[#0F172A]"
+              >
+                {f}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-2.5 pt-2 border-t border-[#E6F5FC]">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-extrabold text-[#0F172A]">Lokasi Properti</h2>
+            <Link
+              href={`/listing/${property.id}/siteplan`}
+              className="text-xs font-bold text-[#0091DA] hover:underline"
+            >
+              Lihat Peta Lengkap →
+            </Link>
+          </div>
+          <div className="h-44 rounded-2xl bg-[#F1F5F9] border border-[#E2E8F0] flex flex-col items-center justify-center gap-2 text-center p-4">
+            <MapPin className="w-7 h-7 text-[#EF4444]" />
+            <span className="text-xs font-bold text-[#0F172A]">{data.location}</span>
+            <span className="text-[11px] text-[#64748B]">Pengembang: {data.developer}</span>
+          </div>
+        </div>
       </div>
 
       {/* KANTOR PEMASARAN matching Screenshot 5 */}

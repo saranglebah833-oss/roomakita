@@ -2,302 +2,190 @@ import React from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
-import {
-  INITIAL_PROPERTIES,
-  getSiteplanStats,
-  getAllSiteplanStats,
-} from "@/lib/data";
-import { formatRupiah } from "@/lib/format";
-import {
-  ShieldCheck,
-  CheckCircle2,
-  Clock,
-  Layers,
-  Search,
-  ArrowRight,
-  MapPin,
-  Building2,
-} from "lucide-react";
+import { FeaturedPropertiesGrid } from "@/components/modules/FeaturedPropertiesGrid";
+import { INITIAL_PROPERTIES } from "@/lib/data";
+import { ShieldCheck, Search, GitFork, Wallet, Sparkles, Headphones } from "lucide-react";
 
 export default function LandingPage() {
-  const platformStats = getAllSiteplanStats();
-  const featuredProperties = INITIAL_PROPERTIES.slice(0, 9);
-  const cities = Array.from(new Set(INITIAL_PROPERTIES.map((p) => p.city).filter(Boolean))) as string[];
+  const featuredProperties = INITIAL_PROPERTIES.slice(0, 3);
+  const heroProperty = INITIAL_PROPERTIES[0];
 
   return (
-    <div suppressHydrationWarning className="min-h-screen w-full max-w-full flex flex-col bg-[#F8FAFC] overflow-x-hidden">
+    <div
+      suppressHydrationWarning
+      className="min-h-screen w-full max-w-full flex flex-col bg-[#F4F9FE] overflow-x-hidden"
+    >
       <Navbar />
 
-      {/* Hero Section */}
-      <section className="w-full bg-white border-b border-[#E2E8F0] py-12 md:py-16 px-4 md:px-8">
-        <div className="max-w-[1440px] mx-auto flex flex-col items-center text-center gap-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] text-[#005CE6] text-xs font-semibold">
-            Platform Proptech &amp; Siteplan Digital Terintegrasi • Saloka Group
+      {/* HERO SECTION (Matching showcase4/01_Beranda.png) */}
+      <section className="relative w-full rk-hero-sky overflow-hidden">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-10 pb-14 md:pt-14 md:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6 flex flex-col items-start text-left gap-4 z-10">
+            <h1 className="text-3xl md:text-[42px] font-extrabold text-[#0F172A] tracking-tight leading-[1.15]">
+              Temukan Rumah Impianmu
+              <br />
+              Bersama RoomaKita
+            </h1>
+
+            <p className="text-sm md:text-base text-[#475569] max-w-lg leading-relaxed">
+              Platform properti terpercaya dengan peluang komisi terbaik untuk Anda
+            </p>
+
+            {/* White Search Pill with Bright Livin #0091DA Button */}
+            <form
+              action="/catalog"
+              method="GET"
+              className="w-full max-w-lg bg-white border border-[#DCEBF7] rounded-2xl p-1.5 flex items-center gap-2 shadow-sm mt-1"
+            >
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
+                <input
+                  type="text"
+                  name="q"
+                  placeholder="Cari properti, lokasi, atau proyek..."
+                  className="w-full pl-10 pr-3 py-2.5 text-xs md:text-sm bg-transparent text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                aria-label="Cari Properti"
+                className="w-10 h-10 rounded-xl rk-btn-primary text-white flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            </form>
           </div>
 
-          <h1 className="text-3xl md:text-5xl font-extrabold text-[#0F172A] tracking-tight max-w-4xl leading-[1.15]">
-            Pilih Kavling Langsung di{" "}
-            <span className="text-[#005CE6]">Siteplan Digital</span> dengan Proses{" "}
-            <span className="text-[#005CE6]">Escrow 8 Tahap</span>
-          </h1>
-
-          <p className="text-sm md:text-base text-[#64748B] max-w-2xl leading-relaxed">
-            Marketplace perumahan modern dengan peta kavling interaktif, legalitas SHM/HGB terverifikasi, komitmen booking Rp 300.000 dengan hak tahan unit 6 bulan, dan pelacakan KPR real-time.
-          </p>
-
-          {/* Search & Discovery Bar */}
-          <form
-            action="/catalog"
-            method="GET"
-            className="w-full max-w-3xl bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shadow-xs mt-1"
-          >
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#64748B]" />
-              <input
-                type="text"
-                name="q"
-                placeholder="Cari nama perumahan, lokasi, atau developer..."
-                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#E2E8F0] rounded-md text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#005CE6]"
+          {/* Right Framed House Image */}
+          <div className="lg:col-span-6 relative z-10">
+            <div className="rounded-2xl overflow-hidden border-4 border-white shadow-lg bg-white">
+              <img
+                src={heroProperty.imageUrl}
+                alt={heroProperty.title}
+                className="w-full h-[240px] md:h-[310px] object-cover"
               />
             </div>
-            <select
-              name="city"
-              aria-label="Pilih Kota"
-              className="text-xs font-medium bg-white border border-[#E2E8F0] rounded-md px-3 py-2 text-[#0F172A] focus:outline-none focus:border-[#005CE6]"
-            >
-              <option value="ALL">Semua Kota</option>
-              {cities.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-            <button
-              type="submit"
-              className="px-5 py-2 rounded-md bg-[#005CE6] hover:bg-[#0047B3] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-            >
-              <Search className="w-3.5 h-3.5" />
-              Cari Proyek
-            </button>
-          </form>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Link
-              href="/listing/prop-slk-b3-12/siteplan"
-              className="px-4 py-2 rounded-md bg-white border border-[#005CE6]/30 hover:bg-[#F8FAFC] text-[#005CE6] text-xs font-semibold transition-colors flex items-center gap-1.5"
-            >
-              <MapPin className="w-3.5 h-3.5" />
-              Coba Siteplan Interaktif
-            </Link>
-            <Link
-              href="/dashboard"
-              className="px-4 py-2 rounded-md bg-white border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold transition-colors flex items-center gap-1.5"
-            >
-              Portal Member &amp; Developer
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {/* Live Platform Metrics Bar (Computed directly from actual data) */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 pt-6 border-t border-[#E2E8F0] w-full max-w-4xl mt-3">
-            <div>
-              <span className="text-2xl md:text-3xl font-extrabold text-[#0F172A] block tracking-tight num-tabular">
-                {platformStats.totalProjects} Proyek
-              </span>
-              <span className="text-xs text-[#64748B] mt-0.5 block">
-                {platformStats.totalDevelopers} Developer Terdaftar
-              </span>
-            </div>
-            <div>
-              <span className="text-2xl md:text-3xl font-extrabold text-[#005CE6] block tracking-tight num-tabular">
-                {platformStats.available} / {platformStats.totalKavling}
-              </span>
-              <span className="text-xs text-[#64748B] mt-0.5 block">Kavling Tersedia di Siteplan</span>
-            </div>
-            <div>
-              <span className="text-2xl md:text-3xl font-extrabold text-[#0F172A] block tracking-tight num-tabular">
-                Rp 300.000
-              </span>
-              <span className="text-xs text-[#64748B] mt-0.5 block">Booking &amp; Hak Tahan 6 Bulan</span>
-            </div>
-            <div>
-              <span className="text-2xl md:text-3xl font-extrabold text-[#005CE6] block tracking-tight">
-                8 Tahap
-              </span>
-              <span className="text-xs text-[#64748B] mt-0.5 block">Pelacakan KPR &amp; Four-Eyes</span>
-            </div>
           </div>
         </div>
+
+        {/* Bottom Gold Wave */}
+        <svg
+          viewBox="0 0 1440 44"
+          className="w-full h-7 md:h-10 block -mb-px"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M0,12 C380,44 980,0 1440,26 L1440,44 L0,44 Z" fill="#F5B731" />
+          <path d="M0,22 C420,46 1020,6 1440,32 L1440,44 L0,44 Z" fill="#F4F9FE" />
+        </svg>
       </section>
 
-      {/* Featured Residential Projects */}
-      <section className="w-full py-12 px-4 md:px-8 max-w-[1440px] mx-auto flex flex-col gap-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <span className="text-xs font-bold text-[#005CE6] uppercase tracking-tight block">
-              Proyek Perumahan Unggulan
-            </span>
-            <h2 className="text-xl md:text-2xl font-bold text-[#0F172A] mt-1 tracking-tight">
-              Pilihan Cluster &amp; Kavling Siap Pilih di Siteplan
-            </h2>
-            <p className="text-xs text-[#64748B] mt-0.5">
-              Setiap proyek dilengkapi denah masterplan interaktif, status unit real-time, dan simulasi KPR DP minimal 5%.
-            </p>
-          </div>
-          <Link
-            href="/catalog"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#005CE6] hover:underline transition-colors"
-          >
-            Lihat Semua {INITIAL_PROPERTIES.length} Proyek →
-          </Link>
-        </div>
-
-        {/* Property Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {featuredProperties.map((prop) => {
-            const stats = getSiteplanStats(prop.id);
+      {/* 4 PILLAR CARDS ROW */}
+      <section className="max-w-[1440px] w-full mx-auto px-4 md:px-8 -mt-2 relative z-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { icon: ShieldCheck, label: "Properti Terpercaya" },
+            { icon: GitFork, label: "Jaringan Affiliate" },
+            { icon: Wallet, label: "Komisi Menarik" },
+            { icon: Sparkles, label: "Mudah Digunakan" },
+          ].map((item) => {
+            const Icon = item.icon;
             return (
               <div
-                key={prop.id}
-                className="bg-white rounded-lg border border-[#E2E8F0] overflow-hidden shadow-xs hover:border-[#005CE6]/60 transition-colors flex flex-col justify-between"
+                key={item.label}
+                className="rk-card p-4 flex flex-col items-center text-center gap-2"
               >
-                <div>
-                  <div className="relative h-48 w-full bg-[#E2E8F0]">
-                    <img
-                      src={prop.imageUrl}
-                      alt={prop.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#005CE6] text-white">
-                        {prop.certificateType}
-                      </span>
-                      {prop.isVerified && (
-                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#0F172A] text-white flex items-center gap-1">
-                          <ShieldCheck className="w-3 h-3" /> Terverifikasi
-                        </span>
-                      )}
-                    </div>
-                    <div className="absolute bottom-2.5 right-2.5">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white text-[#0F172A] border border-[#E2E8F0]">
-                        {stats.available} dari {stats.total} Kavling Tersedia
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-4 flex flex-col gap-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-[#64748B] font-semibold uppercase tracking-tight truncate">
-                        {prop.developer}
-                      </span>
-                      {prop.city && (
-                        <span className="text-[10px] font-bold text-[#005CE6] bg-[#F8FAFC] px-1.5 py-0.5 rounded shrink-0">
-                          {prop.city}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="text-sm font-bold text-[#0F172A] line-clamp-1">
-                      {prop.title}
-                    </h3>
-                    <p className="text-xs text-[#64748B] line-clamp-1">
-                      {prop.location}
-                    </p>
-
-                    <div className="flex items-center gap-3 text-xs text-[#64748B] mt-2 pt-2 border-t border-[#E2E8F0]">
-                      <span>{prop.bedrooms} KT</span>
-                      <span>•</span>
-                      <span>{prop.bathrooms} KM</span>
-                      <span>•</span>
-                      <span>LT {prop.landArea}m² / LB {prop.buildingArea}m²</span>
-                    </div>
-                  </div>
+                <div className="w-10 h-10 rounded-full bg-[#E6F5FC] border border-[#B3E2FA] text-[#0091DA] flex items-center justify-center">
+                  <Icon className="w-5 h-5" />
                 </div>
-
-                <div className="p-4 pt-0">
-                  <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
-                    <div>
-                      <span className="text-[10px] text-[#64748B] block uppercase font-medium">
-                        Mulai Dari
-                      </span>
-                      <span className="text-base font-extrabold text-[#005CE6] num-tabular">
-                        {formatRupiah(prop.price)}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Link
-                        href={`/listing/${prop.id}/siteplan`}
-                        className="px-2.5 py-1.5 rounded-md bg-[#F8FAFC] hover:bg-[#005CE6] text-[#005CE6] hover:text-white text-xs font-semibold border border-[#005CE6]/20 transition-colors"
-                      >
-                        Siteplan
-                      </Link>
-                      <Link
-                        href={`/listing/${prop.id}`}
-                        className="px-2.5 py-1.5 rounded-md bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-semibold border border-[#E2E8F0] transition-colors"
-                      >
-                        Detail →
-                      </Link>
-                    </div>
-                  </div>
-                </div>
+                <span className="text-xs font-bold text-[#0F172A]">{item.label}</span>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* How the Platform Works + Trust Pillars */}
-      <section className="w-full bg-white border-y border-[#E2E8F0] py-12 px-4 md:px-8">
-        <div className="max-w-[1440px] mx-auto flex flex-col gap-8">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="text-xs font-bold text-[#005CE6] uppercase tracking-tight">
-              Cara Kerja &amp; Jaminan Keamanan
-            </span>
-            <h2 className="text-xl md:text-2xl font-bold text-[#0F172A] mt-1 tracking-tight">
-              Alur Pembelian Rumah Transparan dari Siteplan hingga Serah Kunci
+      {/* PROPERTI UNGGULAN */}
+      <section className="max-w-[1440px] w-full mx-auto px-4 md:px-8 py-9 flex flex-col gap-5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg md:text-xl font-extrabold text-[#0F172A] tracking-tight">
+            Properti Unggulan
+          </h2>
+          <Link
+            href="/catalog"
+            className="text-xs font-bold text-[#0091DA] hover:underline inline-flex items-center gap-1"
+          >
+            Lihat Semua →
+          </Link>
+        </div>
+
+        <FeaturedPropertiesGrid properties={featuredProperties} />
+      </section>
+
+      {/* SIGNATURE BANNER: "Share the Marketplace, Not the Product." */}
+      <section id="tentang-kami" className="max-w-[1440px] w-full mx-auto px-4 md:px-8 pb-9">
+        <div className="rk-banner-navy rounded-2xl border-b-4 border-[#F5B731] overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center shadow-md">
+          <div className="md:col-span-7 p-6 md:p-9 text-white space-y-2.5">
+            <h2 className="text-xl md:text-3xl font-extrabold tracking-tight leading-snug">
+              Share the Marketplace,
+              <br />
+              <span className="text-[#F5B731]">Not the Product.</span>
             </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-            <div className="p-5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col gap-2">
-              <div className="w-8 h-8 rounded-md bg-[#F8FAFC] border border-[#005CE6]/20 text-[#005CE6] flex items-center justify-center font-bold text-xs">
-                <Building2 className="w-4 h-4" />
-              </div>
-              <h3 className="text-sm font-bold text-[#0F172A]">1. Pilih Kavling di Siteplan</h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
-                Cek ketersediaan blok, luas tanah, orientasi, dan status unit langsung di denah masterplan proyek.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col gap-2">
-              <div className="w-8 h-8 rounded-md bg-[#F8FAFC] border border-[#005CE6]/20 text-[#005CE6] flex items-center justify-center font-bold text-xs">
-                <Clock className="w-4 h-4" />
-              </div>
-              <h3 className="text-sm font-bold text-[#0F172A]">2. Booking &amp; Tahan 6 Bulan</h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
-                Komitmen Rp 300.000 mengunci unit selama 180 hari dengan perlindungan rekening penampung escrow.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col gap-2">
-              <div className="w-8 h-8 rounded-md bg-[#F8FAFC] border border-[#005CE6]/20 text-[#005CE6] flex items-center justify-center font-bold text-xs">
-                <CheckCircle2 className="w-4 h-4" />
-              </div>
-              <h3 className="text-sm font-bold text-[#0F172A]">3. Pelacakan KPR 8 Tahap</h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
-                Pantau progres berkas KPR, SLIK OJK, SP3K Bank, Akad Kredit, hingga BAST secara real-time.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col gap-2">
-              <div className="w-8 h-8 rounded-md bg-[#F8FAFC] border border-[#005CE6]/20 text-[#005CE6] flex items-center justify-center font-bold text-xs">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <h3 className="text-sm font-bold text-[#0F172A]">4. Four-Eyes &amp; Komisi 5-Level</h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
-                Validasi dual-signoff Maker/Checker menjamin pencairan dana serta pembagian komisi PPh 21 otomatis.
-              </p>
+            <p className="text-xs md:text-sm text-slate-200 max-w-md leading-relaxed">
+              Platform proptech dengan transparansi siteplan kavling, escrow 8 tahap, serta jaringan
+              affiliate properti terpercaya.
+            </p>
+            <div className="pt-2 flex flex-wrap gap-2.5">
+              <Link
+                href="/catalog"
+                className="px-4 py-2 rounded-xl bg-white text-[#062966] hover:bg-[#E6F5FC] text-xs font-bold transition-colors"
+              >
+                Jelajahi Katalog
+              </Link>
+              <Link
+                href="/listing/prop-royal-garden/siteplan"
+                className="px-4 py-2 rounded-xl bg-[#0091DA] hover:bg-[#007AB8] text-white text-xs font-bold transition-colors"
+              >
+                Lihat Siteplan
+              </Link>
             </div>
           </div>
+          <div className="md:col-span-5 h-48 md:h-full">
+            <img
+              src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=900&q=80"
+              alt="Konsultasi Properti RoomaKita"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* MENGAPA MEMILIH ROOMAKITA? */}
+      <section className="max-w-[1440px] w-full mx-auto px-4 md:px-8 pb-12 flex flex-col gap-5">
+        <h2 className="text-lg md:text-xl font-extrabold text-[#0F172A] tracking-tight">
+          Mengapa Memilih <span className="text-[#0091DA]">RoomaKita?</span>
+        </h2>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { icon: ShieldCheck, label: "Platform Terpercaya" },
+            { icon: Wallet, label: "Komisi Menarik" },
+            { icon: Sparkles, label: "Mudah Digunakan" },
+            { icon: Headphones, label: "Dukungan Profesional" },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.label}
+                className="rk-card p-5 flex flex-col items-center text-center gap-2.5"
+              >
+                <div className="w-10 h-10 rounded-full bg-[#E6F5FC] text-[#0091DA] flex items-center justify-center">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <span className="text-xs font-bold text-[#0F172A]">{item.label}</span>
+              </div>
+            );
+          })}
         </div>
       </section>
 

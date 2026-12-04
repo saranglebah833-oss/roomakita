@@ -6,7 +6,7 @@ import {
   type UserRole,
 } from "@/lib/session-token";
 
-const PUBLIC_EXACT = new Set(["/", "/catalog", "/login", "/register"]);
+const PUBLIC_EXACT = new Set(["/", "/catalog", "/bantuan", "/login", "/register"]);
 
 function isPublicPage(pathname: string): boolean {
   if (PUBLIC_EXACT.has(pathname)) return true;
@@ -22,6 +22,9 @@ function getRequiredRolesForPage(pathname: string): UserRole[] | null {
     pathname.startsWith("/target-rumah") ||
     pathname.startsWith("/wallet") ||
     pathname.startsWith("/referral") ||
+    pathname.startsWith("/affiliate") ||
+    pathname.startsWith("/profil") ||
+    pathname.startsWith("/pengaturan") ||
     pathname.startsWith("/upgrade") ||
     pathname.startsWith("/kyc")
   ) {
@@ -45,7 +48,7 @@ function getRequiredRolesForPage(pathname: string): UserRole[] | null {
   ) {
     return ["DEVELOPER", "ADMIN"];
   }
-  if (pathname.startsWith("/booking/") || pathname.startsWith("/transactions/")) {
+  if (pathname === "/transactions" || pathname.startsWith("/transactions/") || pathname.startsWith("/booking/")) {
     return ["USER", "DEVELOPER", "ADMIN"];
   }
   return null;

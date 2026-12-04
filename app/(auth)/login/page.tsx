@@ -5,17 +5,18 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
+import { RoomaKitaLogo } from "@/components/shared/RoomaKitaLogo";
 import {
   ArrowRight,
-  ShieldCheck,
   Lock,
   Eye,
   EyeOff,
   AlertCircle,
-  CheckCircle2,
+  User,
 } from "lucide-react";
 import { setAuthSession } from "@/lib/auth";
 import { getHomeRouteByRole } from "@/lib/session-token";
+import { INITIAL_PROPERTIES } from "@/lib/data";
 
 function LoginFormContent() {
   const router = useRouter();
@@ -25,7 +26,10 @@ function LoginFormContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [forgotNotice, setForgotNotice] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const heroImg = INITIAL_PROPERTIES[0]?.imageUrl;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,39 +77,55 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="w-full max-w-[440px] mx-auto">
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-6 sm:p-8 shadow-xs space-y-6">
-        {/* Brand & Heading */}
-        <div className="space-y-3 pb-4 border-b border-[#E2E8F0]">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <img
-              src="/images/logo-roomakita.webp"
-              alt="RoomaKita"
-              className="h-9 w-auto object-contain"
-            />
+    <div className="w-full max-w-[920px] mx-auto rk-card overflow-hidden grid grid-cols-1 md:grid-cols-12 shadow-xl">
+      {/* Left Royal Blue Panel (Exact match to showcase4/05_Login.png) */}
+      <div className="md:col-span-5 rk-banner-navy text-white p-6 md:p-8 flex flex-col justify-between gap-6 border-b-4 md:border-b-0 md:border-r-4 border-[#F5B731]">
+        <div className="space-y-4">
+          <Link href="/" className="inline-flex">
+            <RoomaKitaLogo variant="white" size="lg" />
           </Link>
-          <div>
-            <h1 className="text-xl font-bold text-[#0A2540] tracking-tight">
-              Masuk ke RoomaKita
-            </h1>
-            <p className="text-xs text-[#64748B] mt-1">
-              Akses dashboard Member, Developer, atau Admin sesuai hak akses akun Anda.
+
+          <div className="space-y-1.5">
+            <p className="text-lg font-extrabold leading-snug tracking-tight">
+              Share the Marketplace,
+              <br />
+              <span className="text-[#F5B731]">Not the Product.</span>
             </p>
           </div>
         </div>
 
-        {/* Error Alert */}
+        {heroImg && (
+          <div className="hidden md:block rounded-2xl overflow-hidden border-2 border-white/25 shadow-md">
+            <img
+              src={heroImg}
+              alt="Properti RoomaKita"
+              className="w-full h-44 object-cover"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Right White Form Card */}
+      <div className="md:col-span-7 bg-white p-6 sm:p-8 md:p-10 flex flex-col justify-center gap-5">
+        <div>
+          <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+            Masuk ke Akun Anda
+          </h1>
+          <p className="text-xs text-[#64748B] mt-1">
+            Silakan login untuk melanjutkan
+          </p>
+        </div>
+
         {errorMsg && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#B91C1C]"
+            className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#B91C1C]"
           >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        {/* Login Form */}
         <form onSubmit={handleLogin} className="space-y-4">
           <div className="space-y-1.5">
             <label
@@ -114,16 +134,19 @@ function LoginFormContent() {
             >
               Email atau Username
             </label>
-            <input
-              id="login-identifier"
-              type="text"
-              autoComplete="username"
-              required
-              placeholder="nama@email.com atau username"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              className="w-full text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3.5 py-2.5 text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#005CE6] focus:bg-white transition-colors"
-            />
+            <div className="relative">
+              <User className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                id="login-identifier"
+                type="text"
+                autoComplete="username"
+                required
+                placeholder="nama@email.com atau username"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                className="w-full text-sm bg-[#F4F9FE] border border-[#DCEBF7] rounded-xl pl-10 pr-3.5 py-2.5 text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0091DA] focus:bg-white transition-colors"
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">
@@ -134,6 +157,7 @@ function LoginFormContent() {
               Kata Sandi
             </label>
             <div className="relative">
+              <Lock className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 id="login-password"
                 type={showPassword ? "text" : "password"}
@@ -142,13 +166,13 @@ function LoginFormContent() {
                 placeholder="Masukkan kata sandi"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg pl-3.5 pr-10 py-2.5 text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#005CE6] focus:bg-white transition-colors"
+                className="w-full text-sm bg-[#F4F9FE] border border-[#DCEBF7] rounded-xl pl-10 pr-10 py-2.5 text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0091DA] focus:bg-white transition-colors"
               />
               <button
                 type="button"
                 aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0A2540] cursor-pointer"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -156,44 +180,51 @@ function LoginFormContent() {
           </div>
 
           <div className="flex items-center justify-between text-xs">
-            <label className="inline-flex items-center gap-2 text-[#475569] cursor-pointer select-none">
+            <label className="inline-flex items-center gap-2 text-[#64748B] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="rounded border-[#CBD5E1] text-[#005CE6] focus:ring-[#005CE6]"
+                className="rounded border-[#CBD5E1] accent-[#0091DA]"
               />
-              <span>Ingat saya di perangkat ini</span>
+              <span>Ingat saya</span>
             </label>
+            <button
+              type="button"
+              onClick={() => setForgotNotice((v) => !v)}
+              className="font-bold text-[#0091DA] hover:underline cursor-pointer"
+            >
+              Lupa kata sandi?
+            </button>
           </div>
+
+          {forgotNotice && (
+            <div className="p-2.5 rounded-xl bg-[#E6F5FC] border border-[#B3E2FA] text-[11px] text-[#0F172A]">
+              Untuk pemulihan akses atau reset kata sandi, kunjungi{" "}
+              <Link href="/bantuan" className="font-bold text-[#0091DA] underline">
+                Pusat Bantuan RoomaKita
+              </Link>
+              .
+            </div>
+          )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-4 rounded-lg bg-[#0A2540] hover:bg-[#13385E] disabled:opacity-60 text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl rk-btn-primary disabled:opacity-60 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
           >
-            <Lock className="w-4 h-4" />
             <span>{loading ? "Memverifikasi..." : "Masuk"}</span>
             {!loading && <ArrowRight className="w-4 h-4" />}
           </button>
         </form>
 
-        {/* Register Link & Security Footer */}
-        <div className="pt-4 border-t border-[#E2E8F0] space-y-3 text-center">
+        <div className="pt-4 border-t border-[#DCEBF7] text-center">
           <p className="text-xs text-[#64748B]">
             Belum memiliki akun?{" "}
-            <Link href="/register" className="font-semibold text-[#005CE6] hover:underline">
-              Daftar Akun Baru
+            <Link href="/register" className="font-bold text-[#0091DA] hover:underline">
+              Daftar sekarang
             </Link>
           </p>
-          <div className="flex items-center justify-center gap-4 text-[11px] text-[#64748B]">
-            <span className="inline-flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A]" /> Sesi Terenkripsi
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#005CE6]" /> Kontrol Akses Peran
-            </span>
-          </div>
         </div>
       </div>
     </div>
@@ -202,12 +233,12 @@ function LoginFormContent() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen w-full flex flex-col bg-[#F8FAFC]">
+    <div className="min-h-screen w-full flex flex-col bg-[#F4F9FE]">
       <Navbar />
-      <main className="flex-1 w-full px-4 py-10 md:py-16 flex items-center justify-center">
+      <main className="flex-1 w-full px-4 py-8 md:py-14 flex items-center justify-center">
         <Suspense
           fallback={
-            <div className="w-full max-w-[440px] h-96 bg-white rounded-xl border border-[#E2E8F0] animate-pulse" />
+            <div className="w-full max-w-[920px] h-[440px] bg-white rounded-2xl border border-[#DCEBF7] animate-pulse" />
           }
         >
           <LoginFormContent />

@@ -89,7 +89,7 @@ export function SitePlanCadastralMap({
     <div className="w-full bg-white rounded-lg border border-[#E2E8F0] p-4 flex flex-col items-center select-none shadow-xs">
       <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-[#64748B]">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#005CE6]" />
+          <span className="w-2 h-2 rounded-full bg-[#0091DA]" />
           <span className="font-bold text-[#0F172A]">Masterplan Siteplan Interaktif (Skala Vektor)</span>
         </div>
 

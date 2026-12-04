@@ -32,6 +32,12 @@ import {
   Eye,
   EyeOff,
   Route,
+  X,
+  Lightbulb,
+  Compass,
+  Shapes,
+  Zap,
+  Image as ImageIcon,
 } from "lucide-react";
 import { KavlingStatus } from "@/lib/data";
 import {
@@ -1462,10 +1468,10 @@ export function SitePlanBuilderStudio({ propertyId, propertyTitle }: Props) {
               <button
                 type="button"
                 onClick={() => setSelectedShapeId(null)}
-                className="text-slate-400 hover:text-slate-600 text-xs px-1 cursor-pointer"
+                className="text-slate-400 hover:text-slate-600 text-xs px-1 cursor-pointer inline-flex items-center"
                 title="Batal pilih"
               >
-                ✕
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
@@ -1638,41 +1644,42 @@ export function SitePlanBuilderStudio({ propertyId, propertyTitle }: Props) {
                   </button>
                 )}
               </div>
-              <p className="text-[10px] text-[#64748B] mb-2 leading-tight">
-                💡 Tarik langsung lingkaran sudut pada kavling di denah untuk memiringkan bebas, atau klik preset cepat:
+              <p className="text-[10px] text-[#64748B] mb-2 leading-tight flex items-start gap-1">
+                <Lightbulb className="w-3.5 h-3.5 text-[#0091DA] shrink-0 mt-0.5" />
+                <span>Tarik langsung lingkaran sudut pada kavling di denah untuk memiringkan bebas, atau klik preset cepat:</span>
               </p>
               <div className="grid grid-cols-2 gap-1.5 mb-2">
                 <button
                   type="button"
                   onClick={() => handleApplyLotPreset("slant_left")}
-                  className="p-1.5 rounded border border-[#CBD5E1] bg-slate-50 hover:bg-slate-100 text-[10px] font-bold text-center cursor-pointer transition-colors"
+                  className="p-1.5 rounded border border-[#CBD5E1] bg-slate-50 hover:bg-slate-100 text-[10px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
                   title="Kemiringan sejajar ke kiri"
                 >
-                  📐 Miring Kiri
+                  <Compass className="w-3 h-3 text-[#0091DA]" /> Miring Kiri
                 </button>
                 <button
                   type="button"
                   onClick={() => handleApplyLotPreset("slant_right")}
-                  className="p-1.5 rounded border border-[#CBD5E1] bg-slate-50 hover:bg-slate-100 text-[10px] font-bold text-center cursor-pointer transition-colors"
+                  className="p-1.5 rounded border border-[#CBD5E1] bg-slate-50 hover:bg-slate-100 text-[10px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
                   title="Kemiringan sejajar ke kanan"
                 >
-                  📐 Miring Kanan
+                  <Compass className="w-3 h-3 text-[#0091DA]" /> Miring Kanan
                 </button>
                 <button
                   type="button"
                   onClick={() => handleApplyLotPreset("trapezoid")}
-                  className="p-1.5 rounded border border-[#CBD5E1] bg-slate-50 hover:bg-slate-100 text-[10px] font-bold text-center cursor-pointer transition-colors"
+                  className="p-1.5 rounded border border-[#CBD5E1] bg-slate-50 hover:bg-slate-100 text-[10px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
                   title="Ujung atas menyempit"
                 >
-                  ⏢ Trapesium
+                  <Shapes className="w-3 h-3 text-[#0091DA]" /> Trapesium
                 </button>
                 <button
                   type="button"
                   onClick={() => handleApplyLotPreset("corner_road")}
-                  className="p-1.5 rounded border border-[#CBD5E1] bg-slate-50 hover:bg-slate-100 text-[10px] font-bold text-center cursor-pointer transition-colors"
+                  className="p-1.5 rounded border border-[#CBD5E1] bg-slate-50 hover:bg-slate-100 text-[10px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
                   title="Kavling sudut tikungan jalan (5 titik)"
                 >
-                  🛣️ Sudut Tikungan
+                  <Route className="w-3 h-3 text-[#0091DA]" /> Sudut Tikungan
                 </button>
               </div>
               <button
@@ -1747,12 +1754,13 @@ export function SitePlanBuilderStudio({ propertyId, propertyTitle }: Props) {
                 type="button"
                 disabled={isDetecting}
                 onClick={applyBlueprintWithAutoDetect}
-                className="w-full p-3 rounded-lg bg-[#0099E5] hover:bg-[#0084C7] disabled:opacity-60 text-white text-xs font-bold text-left flex flex-col gap-0.5 cursor-pointer shadow-xs"
+                className="w-full p-3 rounded-lg rk-btn-primary disabled:opacity-60 text-white text-xs font-bold text-left flex flex-col gap-0.5 cursor-pointer shadow-xs"
               >
-                <span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Zap className="w-3.5 h-3.5" />
                   {isDetecting
-                    ? "⏳ Sedang Menganalisis Gambar & Memetakan Kavling..."
-                    : "⚡ Auto-Detect & Plot Kavling Sesuai Blueprint Ini"}
+                    ? "Sedang Menganalisis Gambar & Memetakan Kavling..."
+                    : "Auto-Detect & Plot Kavling Sesuai Blueprint Ini"}
                 </span>
                 <span className="text-[10px] font-normal text-sky-100">
                   Mendeteksi bidang tanah secara otomatis dari gambar yang Anda upload tanpa menimpa denah awal.
@@ -1764,7 +1772,10 @@ export function SitePlanBuilderStudio({ propertyId, propertyTitle }: Props) {
                 onClick={applyBlueprintImageOnly}
                 className="w-full p-3 rounded-lg bg-slate-50 hover:bg-slate-100 border border-[#CBD5E1] text-[#0F172A] text-xs font-bold text-left flex flex-col gap-0.5 cursor-pointer"
               >
-                <span>🖼️ Jadikan Gambar Latar Saja (Plot Kavling Bebas)</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <ImageIcon className="w-3.5 h-3.5 text-[#0091DA]" />
+                  Jadikan Gambar Latar Saja (Plot Kavling Bebas)
+                </span>
                 <span className="text-[10px] font-normal text-[#64748B]">
                   Gunakan gambar blueprint sebagai latar belakang penjiplakan, tanpa kavling otomatis.
                 </span>

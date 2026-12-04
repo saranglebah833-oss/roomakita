@@ -41,18 +41,25 @@ function getInitialSeedUsers(): ServerUserRecord[] {
   return [
     {
       salokaId: "customer_demo",
-      fullName: "Rudi Hermawan (Customer)",
+      fullName: "Andi Pratama",
       role: "USER",
       email: "customer@rumahkita.demo",
       passwordHash: hashPassword(defaultSeedPass),
     },
     {
+      salokaId: "andi_pratama",
+      fullName: "Andi Pratama",
+      role: "USER",
+      email: "andi.pratama@email.com",
+      passwordHash: hashPassword(defaultSeedPass),
+    },
+    {
       salokaId: "developer_demo",
-      fullName: "PT Saloka Graha Perkasa",
+      fullName: "PT Denisa",
       role: "DEVELOPER",
       email: "developer@rumahkita.demo",
       passwordHash: hashPassword(defaultSeedPass),
-      developerCompany: "PT Saloka Graha Perkasa",
+      developerCompany: "PT Denisa",
     },
     {
       salokaId: "admin_demo",

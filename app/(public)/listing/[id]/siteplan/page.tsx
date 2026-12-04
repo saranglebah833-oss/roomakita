@@ -23,43 +23,45 @@ export default async function SitePlanPage({
   const kavlings = SITEPLAN_DATA[property.id] ?? [];
 
   return (
-    <div className="min-h-screen w-full max-w-full flex flex-col bg-[#F8FAFC] overflow-x-hidden">
+    <div className="min-h-screen w-full max-w-full flex flex-col bg-[#F4F9FE] overflow-x-hidden">
       <Navbar />
 
-      <main className="w-full max-w-[1440px] mx-auto px-4 md:px-6 py-6 flex flex-col gap-6 flex-1">
-        {/* Navigation & Header */}
-        <div className="flex flex-col gap-3 pb-4 border-b border-[#E2E8F0]">
+      {/* Bright Livin Siteplan Banner */}
+      <section className="w-full rk-banner-primary text-white">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-6 flex flex-col gap-2.5">
           <Link
             href={`/listing/${property.id}`}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#0099E5] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-50 hover:text-white transition-colors self-start"
           >
-            <ArrowLeft className="w-4 h-4" />
-            Kembali ke Detail Lokasi Perumahan
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Kembali ke Detail Properti
           </Link>
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded bg-[#F1F5F9] text-[#0099E5] border border-[#E2E8F0]">
-                  Siteplan Digital Resmi
+                <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-white text-[#0091DA]">
+                  Siteplan Perumahan
                 </span>
-                <span className="text-[11px] text-[#64748B] flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
-                  Terintegrasi Database Sikumbang Tapera
+                <span className="text-[11px] text-sky-50 flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-white" />
+                  Visualisasi Lokasi &amp; Ketersediaan Unit
                 </span>
               </div>
-              <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
-                SITEPLAN DIGITAL: {property.title.toUpperCase()}
+              <h1 className="text-xl md:text-2xl font-extrabold text-white tracking-tight">
+                {property.title}
               </h1>
-              <p className="text-xs text-[#64748B] flex items-center gap-1.5 mt-1">
-                <Building className="w-3.5 h-3.5 text-[#64748B]" />
-                Pengembang: {property.developer} &bull; <MapPin className="w-3.5 h-3.5 text-[#64748B]" />
+              <p className="text-xs text-sky-50 flex items-center gap-1.5 mt-1">
+                <Building className="w-3.5 h-3.5 text-white" />
+                {property.developer} &bull; <MapPin className="w-3.5 h-3.5 text-white" />
                 {property.location}
               </p>
             </div>
           </div>
         </div>
+      </section>
 
+      <main className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-6 flex flex-col gap-6 flex-1">
         {/* SitePlan Full Module */}
         <SitePlan kavlings={kavlings} propertyId={property.id} />
       </main>

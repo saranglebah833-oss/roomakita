@@ -22,20 +22,33 @@ export default async function PropertyDetailPage({
   const kavlings = SITEPLAN_DATA[property.id] ?? [];
 
   return (
-    <div className="min-h-screen w-full max-w-full flex flex-col bg-[#F8FAFC] overflow-x-hidden">
+    <div className="min-h-screen w-full max-w-full flex flex-col bg-[#F4F9FE] overflow-x-hidden">
       <Navbar />
 
-      <main className="w-full max-w-[1440px] mx-auto px-4 md:px-6 py-6 flex flex-col gap-6 flex-1">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-1.5 text-xs text-[#64748B]">
-          <Link href="/" className="hover:text-[#0F172A] transition-colors">Beranda</Link>
-          <span>/</span>
-          <Link href="/catalog" className="hover:text-[#0F172A] transition-colors">Katalog Properti</Link>
-          <span>/</span>
-          <span className="text-[#0F172A] font-semibold">{property.title}</span>
+      <div className="w-full rk-banner-primary text-white">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-1.5 text-xs text-sky-50">
+              <Link href="/" className="hover:text-white transition-colors">Beranda</Link>
+              <span>/</span>
+              <Link href="/catalog" className="hover:text-white transition-colors">Katalog Properti</Link>
+              <span>/</span>
+              <span className="text-white font-semibold">{property.title}</span>
+            </div>
+            <h2 className="text-lg md:text-xl font-extrabold tracking-tight mt-1">
+              Detail Properti Terverifikasi
+            </h2>
+          </div>
+          <Link
+            href={`/listing/${property.id}/siteplan`}
+            className="px-4 py-2 rounded-lg bg-[#F5B731] hover:bg-[#E5A721] text-[#0F172A] text-xs font-extrabold transition-colors shrink-0 self-start sm:self-auto"
+          >
+            Buka Siteplan Digital →
+          </Link>
         </div>
+      </div>
 
-        {/* Sikumbang-standard Detail View with full CRUD & upload */}
+      <main className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-6 flex flex-col gap-6 flex-1">
         <PropertyDetailView property={property} kavlings={kavlings} />
       </main>
 

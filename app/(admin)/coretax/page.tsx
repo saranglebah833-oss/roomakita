@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { AuthGuard } from "@/components/shared/AuthGuard";
 import { INITIAL_LEDGER_ENTRIES } from "@/lib/data";
 import { formatRupiah, formatDateTime } from "@/lib/format";
 import {
@@ -31,16 +32,17 @@ export default function CoreTaxReportingPage() {
   };
 
   return (
+    <AuthGuard allowedRoles={["ADMIN"]}>
     <div className="flex flex-col gap-6 w-full">
-      <div className="flex flex-col gap-1 pb-4 border-b border-[#E2E8F0]">
+      <div className="rk-card p-5 flex flex-col gap-1">
         <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded text-xs font-bold bg-[#F8FAFC] text-[#006397] border border-[#E2E8F0]">
-            Pelaporan Pajak
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F5FC] text-[#0091DA] border border-[#B3E2FA]">
+            Komisi &amp; Ledger
           </span>
           <span className="text-xs text-[#64748B]">Integrasi Perpajakan DJP CoreTax</span>
         </div>
-        <h1 className="text-xl font-bold text-[#0F172A] tracking-tight">
-          Rekap Pelaporan Pajak PPh 21 Komisi Properti
+        <h1 className="text-xl font-extrabold text-[#0F172A] tracking-tight">
+          Komisi, Ledger &amp; Pajak PPh 21 RoomaKita
         </h1>
         <p className="text-xs text-[#64748B]">
           Sistem pembukuan otomatis bukti potong PPh 21 (2.5% pemegang NPWP / 3% non-NPWP) sesuai format interoperabilitas CoreTax DJP.
@@ -91,7 +93,7 @@ export default function CoreTaxReportingPage() {
           <button
             onClick={exportCoreTaxCsv}
             type="button"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#0099E5] hover:bg-[#0084C7] text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md rk-btn-primary text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
           >
             <Download className="w-4 h-4" />
             Ekspor Format CoreTax CSV
@@ -126,7 +128,7 @@ export default function CoreTaxReportingPage() {
                   <td className="py-3 px-4 text-right font-bold text-[#0F172A] num-tabular">
                     {formatRupiah(row.amountGross)}
                   </td>
-                  <td className="py-3 px-4 text-right font-semibold text-[#006397] num-tabular">
+                  <td className="py-3 px-4 text-right font-semibold text-[#0091DA] num-tabular">
                     2.5%
                   </td>
                   <td className="py-3 px-4 text-right font-bold text-rose-600 num-tabular">
@@ -144,5 +146,6 @@ export default function CoreTaxReportingPage() {
         </div>
       </div>
     </div>
+    </AuthGuard>
   );
 }

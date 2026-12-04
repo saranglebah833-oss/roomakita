@@ -1,20 +1,26 @@
 "use client";
 
 import React, { useState } from "react";
+import { AuthGuard } from "@/components/shared/AuthGuard";
 import { LedgerTable } from "@/components/modules/LedgerTable";
 import { INITIAL_USERS, INITIAL_LEDGER_ENTRIES } from "@/lib/data";
 import { formatRupiah } from "@/lib/format";
-import {
-  Wallet,
-  ArrowDownToLine,
-  CheckCircle2,
-} from "lucide-react";
+import { ArrowDownToLine, CheckCircle2 } from "lucide-react";
+
+type FilterTab = "Semua" | "Terkonfirmasi" | "Pending" | "Dibayarkan";
+
+const COMMISSION_HISTORY = [
+  { tanggal: "20 Nov 2025", transaksi: "Rumah Tipe 36", jumlah: 2_500_000, status: "Terkonfirmasi" as const },
+  { tanggal: "15 Nov 2025", transaksi: "Rumah Modern", jumlah: 3_000_000, status: "Pending" as const },
+  { tanggal: "10 Nov 2025", transaksi: "Kavling A12", jumlah: 1_750_000, status: "Dibayarkan" as const },
+];
 
 export default function WalletPage() {
   const user = INITIAL_USERS[0];
   const [withdrawAmount, setWithdrawAmount] = useState<string>("5000000");
   const [withdrawSuccess, setWithdrawSuccess] = useState<string | null>(null);
   const [isWithdrawing, setIsWithdrawing] = useState(false);
+  const [activeTab, setActiveTab] = useState<FilterTab>("Semua");
 
   const handleWithdraw = (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,126 +30,188 @@ export default function WalletPage() {
       setWithdrawSuccess(
         `Permintaan penarikan ${formatRupiah(Number(withdrawAmount))} ke Rekening BCA •••• 8291 berhasil diajukan!`
       );
-    }, 600);
+    }, 500);
+  };
+
+  const filteredHistory = COMMISSION_HISTORY.filter(
+    (item) => activeTab === "Semua" || item.status === activeTab
+  );
+
+  const badgeStyle = (status: "Terkonfirmasi" | "Pending" | "Dibayarkan") => {
+    if (status === "Terkonfirmasi") return "bg-[#E0F2FE] text-[#0369A1] border-[#BAE6FD]";
+    if (status === "Pending") return "bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]";
+    return "bg-[#DCFCE7] text-[#15803D] border-[#BBF7D0]";
   };
 
   return (
-    <div className="flex flex-col gap-6 w-full">
-      {/* Page Header */}
-      <div className="flex flex-col gap-1 pb-4 border-b border-[#E2E8F0]">
-        <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#F8FAFC] text-[#006397] border border-[#E2E8F0]">
-            Mutasi & Pajak
-          </span>
-          <span className="text-xs text-[#64748B]">Buku Besar & CoreTax</span>
-        </div>
-        <h1 className="text-xl md:text-2xl font-bold text-[#0F172A] tracking-tight">
-          Dompet Komisi & Rekap Buku Besar Pajak PPh 21
-        </h1>
-        <p className="text-xs text-[#64748B]">
-          Semua mutasi komisi properti dan pemotongan pajak tercatat secara append-only dan tidak dapat diubah (immutable).
-        </p>
-      </div>
+    <AuthGuard allowedRoles={["USER"]}>
+      <div className="flex flex-col gap-5 w-full max-w-[1200px]">
+        {/* Header (Exact match to showcase2/09_Komisi & designsystem3/04) */}
+        <header>
+          <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+            Riwayat Komisi Anda
+          </h1>
+          <p className="text-xs md:text-sm text-[#64748B] mt-0.5">
+            Pantau seluruh komisi yang Anda peroleh
+          </p>
+        </header>
 
-      {/* 3 Metric Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 shadow-xs flex flex-col justify-between">
-          <div>
-            <span className="text-xs text-[#64748B] font-medium">Saldo Dompet Dapat Ditarik</span>
-            <div className="text-2xl font-bold text-[#0F172A] mt-1 num-tabular tracking-tight">
-              {formatRupiah(user.walletBalance)}
+        {/* Chart Card: Perkembangan Komisi Rp70.000.000 */}
+        <section className="rk-card p-5 flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span className="text-xs font-bold text-[#64748B] block">Akumulasi Komisi</span>
+              <span className="text-2xl md:text-3xl font-extrabold text-[#0F172A] num-tabular">
+                Rp70.000.000
+              </span>
             </div>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
-            <span className="text-emerald-700 font-semibold flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              100% Vested
+            <span className="self-start px-3 py-1 rounded-full bg-[#E6F5FC] text-[#0091DA] text-xs font-bold">
+              Jul – Des 2025
             </span>
-            <span className="text-[#64748B] text-[11px]">BCA •••• 8291</span>
+          </div>
+
+          <div className="h-36 w-full bg-[#F4F9FE] border border-[#DCEBF7] rounded-xl p-3 flex items-end">
+            <svg viewBox="0 0 600 110" className="w-full h-full overflow-visible">
+              <defs>
+                <linearGradient id="komisiArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#0091DA" stopOpacity="0.25" />
+                  <stop offset="100%" stopColor="#0091DA" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+              <polygon
+                points="20,90 128,74 236,64 344,50 452,32 580,14 580,104 20,104"
+                fill="url(#komisiArea)"
+              />
+              <polyline
+                fill="none"
+                stroke="#0091DA"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points="20,90 128,74 236,64 344,50 452,32 580,14"
+              />
+              {[
+                [20, 90],
+                [128, 74],
+                [236, 64],
+                [344, 50],
+                [452, 32],
+                [580, 14],
+              ].map(([cx, cy], idx) => (
+                <circle key={idx} cx={cx} cy={cy} r="4.5" fill="#FFFFFF" stroke="#0091DA" strokeWidth="2.5" />
+              ))}
+            </svg>
+          </div>
+          <div className="flex justify-between px-4 text-[11px] font-bold text-[#64748B]">
+            {["Jul", "Agu", "Sep", "Okt", "Nov", "Des"].map((m) => (
+              <span key={m}>{m}</span>
+            ))}
+          </div>
+        </section>
+
+        {/* Pill Filter Tabs */}
+        <div className="flex flex-wrap items-center gap-2">
+          {(["Semua", "Terkonfirmasi", "Pending", "Dibayarkan"] as FilterTab[]).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                activeTab === tab
+                  ? "rk-btn-primary text-white shadow-xs"
+                  : "bg-white text-[#64748B] border border-[#DCEBF7] hover:border-[#0091DA] hover:text-[#0091DA]"
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        {/* Commission Table */}
+        <div className="rk-card overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-[#F4F9FE] text-[#64748B] font-bold border-b border-[#DCEBF7]">
+                  <th className="py-3 px-4">Tanggal</th>
+                  <th className="py-3 px-4">Transaksi</th>
+                  <th className="py-3 px-4">Jumlah</th>
+                  <th className="py-3 px-4 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E6F5FC]">
+                {filteredHistory.map((row, idx) => (
+                  <tr key={idx} className="hover:bg-[#F4F9FE]/60">
+                    <td className="py-3.5 px-4 font-medium text-[#64748B]">{row.tanggal}</td>
+                    <td className="py-3.5 px-4 font-bold text-[#0F172A]">{row.transaksi}</td>
+                    <td className="py-3.5 px-4 font-extrabold text-[#0F172A] num-tabular">
+                      {formatRupiah(row.jumlah)}
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <span
+                        className={`inline-block px-3 py-1 rounded-full text-[11px] font-bold border ${badgeStyle(
+                          row.status
+                        )}`}
+                      >
+                        {row.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 shadow-xs flex flex-col justify-between">
-          <div>
-            <span className="text-xs text-[#64748B] font-medium">Komisi Tertahan (Escrow)</span>
-            <div className="text-2xl font-bold text-[#F59E0B] mt-1 num-tabular tracking-tight">
-              {formatRupiah(user.pendingEscrow)}
+        {/* Withdrawal Form + LedgerTable */}
+        <div className="rk-card p-5 flex flex-col gap-3.5">
+          <h3 className="text-sm font-extrabold text-[#0F172A]">
+            Tarik Saldo Komisi ke Rekening Terdaftar
+          </h3>
+
+          {withdrawSuccess && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              {withdrawSuccess}
             </div>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] text-xs text-[#64748B]">
-            Cair otomatis saat AJB & BAST tuntas (Step 7-8)
-          </div>
-        </div>
+          )}
 
-        <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 shadow-xs flex flex-col justify-between">
-          <div>
-            <span className="text-xs text-[#64748B] font-medium">Tarif PPh 21 Terverifikasi</span>
-            <div className="text-2xl font-bold text-[#006397] mt-1 num-tabular tracking-tight">
-              2.5%
+          <form onSubmit={handleWithdraw} className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-[#0F172A]">Nominal Penarikan (Rp)</label>
+              <input
+                type="number"
+                step={500000}
+                max={user.walletBalance}
+                value={withdrawAmount}
+                onChange={(e) => setWithdrawAmount(e.target.value)}
+                className="text-xs bg-[#F4F9FE] border border-[#DCEBF7] rounded-xl px-3 py-2 text-[#0F172A] font-bold focus:outline-none focus:border-[#0091DA] num-tabular"
+              />
             </div>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] text-xs text-emerald-700 font-medium">
-            NPWP: {user.npwp} (CoreTax Synced)
-          </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-[#0F172A]">Rekening Tujuan</label>
+              <input
+                type="text"
+                readOnly
+                value="Bank Central Asia (BCA) - 8291002931"
+                className="text-xs bg-[#F4F9FE] border border-[#DCEBF7] rounded-xl px-3 py-2 text-[#64748B]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isWithdrawing}
+              className="py-2.5 px-5 rounded-xl rk-btn-primary text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <ArrowDownToLine className="w-3.5 h-3.5" />
+              {isWithdrawing ? "Memproses..." : "Ajukan Penarikan"}
+            </button>
+          </form>
         </div>
+
+        <LedgerTable entries={INITIAL_LEDGER_ENTRIES} userNpwp={user.npwp} />
       </div>
-
-      {/* Withdrawal Form Box */}
-      <div className="bg-white rounded-lg border border-[#E2E8F0] p-5 shadow-xs flex flex-col gap-3.5">
-        <h3 className="text-sm font-bold text-[#0F172A] tracking-tight">
-          Tarik Saldo Komisi ke Rekening Terdaftar
-        </h3>
-
-        {withdrawSuccess && (
-          <div className="p-3 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            {withdrawSuccess}
-          </div>
-        )}
-
-        <form onSubmit={handleWithdraw} className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold text-[#0F172A]">
-              Nominal Penarikan (Rp)
-            </label>
-            <input
-              type="number"
-              step={500000}
-              max={user.walletBalance}
-              value={withdrawAmount}
-              onChange={(e) => setWithdrawAmount(e.target.value)}
-              className="text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-md px-3 py-2 text-[#0F172A] font-bold focus:outline-none focus:border-[#0099E5] num-tabular"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold text-[#0F172A]">
-              Rekening Bank Tujuan
-            </label>
-            <input
-              type="text"
-              readOnly
-              value="Bank Central Asia (BCA) - 8291002931"
-              className="text-xs bg-[#F1F5F9] border border-[#E2E8F0] rounded-md px-3 py-2 text-[#64748B]"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isWithdrawing}
-            className="py-2 px-5 rounded-md bg-[#0099E5] hover:bg-[#0084C7] text-white text-xs font-semibold shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-          >
-            <ArrowDownToLine className="w-3.5 h-3.5" />
-            {isWithdrawing ? "Memproses..." : "Ajukan Penarikan Dana"}
-          </button>
-        </form>
-      </div>
-
-      {/* Append-Only Ledger Table Module */}
-      <LedgerTable
-        entries={INITIAL_LEDGER_ENTRIES}
-        userNpwp={user.npwp}
-      />
-    </div>
+    </AuthGuard>
   );
 }

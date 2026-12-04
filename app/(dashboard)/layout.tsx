@@ -10,7 +10,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen w-full max-w-full flex flex-col bg-[#F8FAFC] overflow-x-hidden">
+    <div className="min-h-screen w-full max-w-full flex flex-col bg-[#F2F7FF] overflow-x-hidden">
       <Navbar />
       <AuthGuard>
         <div className="flex-1 flex max-w-[1440px] w-full mx-auto min-w-0">

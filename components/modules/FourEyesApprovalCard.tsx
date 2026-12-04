@@ -125,7 +125,7 @@ export function FourEyesApprovalCard({
               1. Maker (Inisiator Berkas)
             </span>
             <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">
-              Signed ✓
+              Signed
             </span>
           </div>
           <span className="text-xs font-bold text-[#0F172A]">
@@ -153,7 +153,7 @@ export function FourEyesApprovalCard({
             </span>
             {isCheckerApproved ? (
               <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-100 border border-emerald-200 px-1.5 py-0.2 rounded">
-                Verified ✓
+                Verified
               </span>
             ) : (
               <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.2 rounded">

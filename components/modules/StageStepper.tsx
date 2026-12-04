@@ -65,13 +65,13 @@ export function StageStepper({
           <span className="text-xs font-bold text-[#0F172A] tracking-tight uppercase">
             Pelacakan 8 Tahap Transaksi
           </span>
-          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#F1F5F9] text-[#006397] border border-[#E2E8F0]">
-            Saloka Escrow
+          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#E6F5FC] text-[#0091DA] border border-[#B3E2FA]">
+            RoomaKita Escrow
           </span>
         </div>
         <div className="flex items-center gap-1.5 text-xs">
           <span className="text-[#64748B]">Tahap Berjalan:</span>
-          <span className="font-bold text-[#0099E5]">
+          <span className="font-bold text-[#0091DA]">
             {currentStep.stepNumber}. {currentStep.title}
           </span>
         </div>
@@ -85,7 +85,7 @@ export function StageStepper({
 
           {/* Active progress fill */}
           <div
-            className="absolute top-3.5 left-5 h-[2px] bg-[#0099E5] transition-all duration-200 -z-0"
+            className="absolute top-3.5 left-5 h-[2px] bg-[#0091DA] transition-all duration-200 -z-0"
             style={{
               width: `${(currentIndex / (STAGES_LIST.length - 1)) * 88}%`,
             }}

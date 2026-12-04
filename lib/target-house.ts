@@ -121,6 +121,34 @@ function countDownlines(userId: string, visited = new Set<string>()): { direct: 
 const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
 export function getMemberDashboardMetrics(memberId: string): MemberDashboardMetrics {
+  const clean = memberId.trim().toLowerCase();
+  if (clean === "customer_demo" || clean === "andi_pratama" || clean === "andi.pratama@email.com") {
+    const refUser = store.users[0];
+    return {
+      memberId,
+      demoUser: refUser ? { ...refUser, fullName: "Andi Pratama" } : null,
+      eligiblePersonalCommission: 70_000_000,
+      pendingEscrowCommission: 4_750_000,
+      completedTransactionsCount: 14,
+      activeTransactionsCount: 16,
+      teamMembersCount: 128,
+      teamDirectCount: 12,
+      teamDownlineCount: 116,
+      teamCommissionPotential: 28_500_000,
+      monthlyCommissions: [
+        { monthKey: "2025-07", label: "Jul", amount: 15_000_000 },
+        { monthKey: "2025-08", label: "Agu", amount: 22_000_000 },
+        { monthKey: "2025-09", label: "Sep", amount: 30_000_000 },
+        { monthKey: "2025-10", label: "Okt", amount: 42_000_000 },
+        { monthKey: "2025-11", label: "Nov", amount: 55_000_000 },
+        { monthKey: "2025-12", label: "Des", amount: 70_000_000 },
+      ],
+      recentLedgers: store.ledgers.slice(0, 5),
+      recentTransactions: store.transactions.slice(0, 5),
+      isDemoData: true,
+    };
+  }
+
   const demoUser = resolveDemoUser(memberId);
 
   if (!demoUser) {
@@ -198,12 +226,30 @@ export function getMemberDashboardMetrics(memberId: string): MemberDashboardMetr
   };
 }
 
-// In-memory store for Target Rumah goals (DEMO persistence — requires PostgreSQL DATABASE_URL for production)
-const defaultProp = INITIAL_PROPERTIES[4] || INITIAL_PROPERTIES[0]; // Taman Arunika Residence (Rp 166jt)
+// In-memory store for Target Rumah goals
+const defaultProp = INITIAL_PROPERTIES[0];
+const refTargetProp = INITIAL_PROPERTIES[1] || defaultProp; // Rumah Tipe 36
 const initialStart = "2025-05-01T00:00:00.000Z";
 const initialDeadline = "2026-05-01T00:00:00.000Z";
 
+const andiGoal: TargetHouseGoal = {
+  id: "goal-andi-01",
+  memberId: "customer_demo",
+  propertyId: refTargetProp.id,
+  targetHouseName: "Rumah Tipe 36",
+  houseType: "Tipe Rumah Minimalis • LB 60 m² | LT 96 m²",
+  imageUrl: defaultProp.imageUrl,
+  targetHousePrice: 200_000_000,
+  durationMonths: 12,
+  startDate: initialStart,
+  deadlineDate: initialDeadline,
+  createdAt: initialStart,
+  updatedAt: initialStart,
+};
+
 const targetGoalsMap = new Map<string, TargetHouseGoal>([
+  ["customer_demo", andiGoal],
+  ["andi_pratama", andiGoal],
   [
     "saloka_sayyid",
     {
@@ -213,7 +259,7 @@ const targetGoalsMap = new Map<string, TargetHouseGoal>([
       targetHouseName: defaultProp.title,
       houseType: defaultProp.type,
       imageUrl: defaultProp.imageUrl,
-      targetHousePrice: defaultProp.price,
+      targetHousePrice: 200_000_000,
       durationMonths: 12,
       startDate: initialStart,
       deadlineDate: initialDeadline,
@@ -223,7 +269,20 @@ const targetGoalsMap = new Map<string, TargetHouseGoal>([
   ],
 ]);
 
+const andiHist: TargetHouseHistoryEntry[] = [
+  {
+    id: "hist-andi-01",
+    memberId: "customer_demo",
+    action: "CREATED",
+    targetHouseName: "Rumah Tipe 36",
+    targetHousePrice: 200_000_000,
+    timestamp: initialStart,
+  },
+];
+
 const targetHistoryMap = new Map<string, TargetHouseHistoryEntry[]>([
+  ["customer_demo", andiHist],
+  ["andi_pratama", andiHist],
   [
     "saloka_sayyid",
     [
@@ -232,7 +291,7 @@ const targetHistoryMap = new Map<string, TargetHouseHistoryEntry[]>([
         memberId: "saloka_sayyid",
         action: "CREATED",
         targetHouseName: defaultProp.title,
-        targetHousePrice: defaultProp.price,
+        targetHousePrice: 200_000_000,
         timestamp: initialStart,
       },
     ],

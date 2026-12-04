@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { AuthGuard } from "@/components/shared/AuthGuard";
 import { FourEyesApprovalCard } from "@/components/modules/FourEyesApprovalCard";
 import { DocumentVerificationPanel } from "@/components/modules/DocumentVerificationPanel";
 import { INITIAL_APPROVALS, getAllSiteplanStats } from "@/lib/data";
@@ -29,24 +30,25 @@ export default function ApprovalsPage() {
   const stats = getAllSiteplanStats();
 
   return (
+    <AuthGuard allowedRoles={["ADMIN"]}>
     <div className="flex flex-col gap-6 w-full">
       {/* Page Header */}
-      <div className="flex flex-col gap-1 pb-4 border-b border-[#E2E8F0]">
+      <div className="rk-card p-5 flex flex-col gap-1">
         <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#F8FAFC] text-[#005CE6] border border-[#005CE6]/20">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F5FC] text-[#0091DA] border border-[#B3E2FA]">
             Admin Back-Office
           </span>
-          <span className="text-xs text-[#64748B]">Verifikasi &amp; Tata Kelola Enterprise</span>
+          <span className="text-xs text-[#64748B]">Verifikasi &amp; Tata Kelola Platform</span>
         </div>
-        <h1 className="text-xl md:text-2xl font-bold text-[#0F172A] tracking-tight">
-          Konsol Verifikasi &amp; Approval KPR Saloka
+        <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+          Approval &amp; Verifikasi RoomaKita
         </h1>
         <p className="text-xs text-[#64748B]">
           Pusat kendali admin: Verifikasi berkas KPR per tahap dan dual-signoff pengawasan Four-Eyes.
         </p>
       </div>
 
-      {/* Platform Overview Metrics (Computed from live data) */}
+      {/* Platform Overview Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="bg-white rounded-lg border border-[#E2E8F0] p-3">
           <span className="text-[11px] text-[#64748B] font-medium block">Total Proyek</span>
@@ -58,11 +60,11 @@ export default function ApprovalsPage() {
         </div>
         <div className="bg-white rounded-lg border border-[#E2E8F0] p-3">
           <span className="text-[11px] text-[#64748B] font-medium block">Total Kavling</span>
-          <span className="text-lg font-extrabold text-[#005CE6] num-tabular">{stats.totalKavling}</span>
+          <span className="text-lg font-extrabold text-[#0091DA] num-tabular">{stats.totalKavling}</span>
         </div>
         <div className="bg-white rounded-lg border border-[#E2E8F0] p-3">
           <span className="text-[11px] text-[#64748B] font-medium block">Kavling Tersedia</span>
-          <span className="text-lg font-extrabold text-[#005CE6] num-tabular">{stats.available}</span>
+          <span className="text-lg font-extrabold text-[#0091DA] num-tabular">{stats.available}</span>
         </div>
         <div className="bg-white rounded-lg border border-[#E2E8F0] p-3">
           <span className="text-[11px] text-[#64748B] font-medium block">Proses / Dipesan</span>
@@ -80,7 +82,7 @@ export default function ApprovalsPage() {
           type="button"
           onClick={() => setActiveTab("docs")}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-bold transition-all cursor-pointer ${activeTab === "docs"
-              ? "bg-[#0099E5] text-white shadow-xs"
+              ? "bg-[#0091DA] text-white shadow-xs"
               : "bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A]"
             }`}
         >
@@ -91,7 +93,7 @@ export default function ApprovalsPage() {
           type="button"
           onClick={() => setActiveTab("foureyes")}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-bold transition-all cursor-pointer ${activeTab === "foureyes"
-              ? "bg-[#0099E5] text-white shadow-xs"
+              ? "bg-[#0091DA] text-white shadow-xs"
               : "bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A]"
             }`}
         >
@@ -101,16 +103,13 @@ export default function ApprovalsPage() {
       </div>
 
       {activeTab === "docs" ? (
-        /* STEP-BY-STEP DOCUMENT VERIFICATION TAB */
         <DocumentVerificationPanel transactionId="trx-88129" isAdminMode={true} />
       ) : (
-        /* FOUR-EYES APPROVALS TAB */
         <div className="flex flex-col gap-6">
-          {/* Protocol Notice Banner */}
-          <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#0F172A] flex items-start gap-2.5">
-            <ShieldAlert className="w-4 h-4 text-[#0099E5] shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-lg bg-[#F4F9FE] border border-[#DCEBF7] text-xs text-[#0F172A] flex items-start gap-2.5">
+            <ShieldAlert className="w-4 h-4 text-[#0091DA] shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold block text-[#006397]">
+              <span className="font-bold block text-[#0091DA]">
                 Standar Tata Kelola & Integritas Data
               </span>
               <p className="text-[#64748B] mt-0.5 leading-relaxed">
@@ -201,5 +200,6 @@ export default function ApprovalsPage() {
         </div>
       )}
     </div>
+    </AuthGuard>
   );
 }

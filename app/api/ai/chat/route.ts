@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { FAQ_TOPICS } from "@/components/modules/CsAiAssistant";
+import { FAQ_TOPICS } from "@/lib/faq";
 
 /**
  * Endpoint AI Chat RoomaKita.id
