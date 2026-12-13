@@ -166,3 +166,25 @@ export async function createProject(
   });
   return serialize(row);
 }
+
+export async function getProjectById(id: string): Promise<StoredProject | null> {
+  if (!hasDb()) return memory().find((p) => p.id === id) ?? null;
+  const { prisma } = await import("@/lib/prisma");
+  const row = await prisma.housingProject.findUnique({ where: { id }, include: { unitTypes: true } });
+  return row ? serialize(row) : null;
+}
+
+export async function setProjectVerified(id: string, isVerified: boolean): Promise<StoredProject | null> {
+  if (!hasDb()) {
+    const p = memory().find((x) => x.id === id);
+    if (!p) return null;
+    p.isVerified = isVerified;
+    p.updatedAt = new Date().toISOString();
+    return p;
+  }
+  const { prisma } = await import("@/lib/prisma");
+  const row = await prisma.housingProject.update({
+    where: { id }, data: { isVerified }, include: { unitTypes: true },
+  }).catch(() => null);
+  return row ? serialize(row) : null;
+}
