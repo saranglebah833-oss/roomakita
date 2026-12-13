@@ -68,6 +68,7 @@ export function Sidebar() {
   const developerLinks = [
     { href: "/developer", label: "Dashboard", icon: LayoutDashboard },
     { href: "/developer/proyek", label: "Manajemen Proyek", icon: Building2 },
+    { href: "/developer/verifikasi", label: "Verifikasi Developer", icon: ShieldCheck },
     { href: "/properties", label: "Properti / Listing", icon: Home },
     { href: "/listing/prop-royal-garden/siteplan/builder", label: "Siteplan", icon: MapPin },
     { href: "/developer/penjualan", label: "Booking & Penjualan", icon: Clock },
