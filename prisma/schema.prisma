@@ -103,6 +103,7 @@ model HousingProject {
   promo              String?
   isVerified         Boolean    @default(false) // diverifikasi admin, tidak pernah auto-true dari form
   unitTypes          UnitType[]
+  inspections        HouseInspection[]
   createdAt          DateTime   @default(now())
   updatedAt          DateTime   @updatedAt
 
@@ -141,4 +142,60 @@ model ApprovalLog {
   actionType      String         // PAYOUT_APPROVAL / AJB_SIGNOFF
   isApproved      Boolean        @default(false)
   createdAt       DateTime       @default(now())
+}
+
+// Verifikasi developer (revisi 2026-12-13): 13 dokumen legalitas,
+// minimal 8 disetujui + inti wajib (NIB, SK Kemenkum, NPWP,
+// Sertifikat Tanah) — aturan di lib/verification-rules.ts.
+model DeveloperVerification {
+  id               String                 @id @default(cuid())
+  developerCompany String                 @unique
+  createdBy        String // salokaId developer pertama yang mengirim
+  status           String                 @default("BELUM_LOLOS") // BELUM_LOLOS / LOLOS (turunan, disinkronkan server)
+  documents        VerificationDocument[]
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+}
+
+model VerificationDocument {
+  id             String                @id @default(cuid())
+  verificationId String
+  verification   DeveloperVerification @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  docType        String // KKPR / PERSETUJUAN_LINGKUNGAN / SITE_PLAN / PEMATANGAN_TANAH / PBG / SLF / PSU / SERTIFIKAT_TANAH / NIB / IZIN_AIR / KTA / SK_KEMENKUM / NPWP
+  documentNumber String?
+  issuedAt       DateTime?
+  expiresAt      DateTime?
+  fileUrl        String?               @db.Text // URL http(s) atau data URL gambar/PDF maks ~2 MB (demo)
+  status         String                @default("MENUNGGU") // MENUNGGU / DISETUJUI / DITOLAK
+  reviewNote     String?
+  reviewedBy     String? // salokaId admin
+  reviewedAt     DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@unique([verificationId, docType])
+  @@index([status])
+}
+
+// Inspeksi rumah per proyek: 6 komponen skor 0-100,
+// total = rata-rata, band <50 MERAH / 50-70 KUNING / >70 HIJAU.
+model HouseInspection {
+  id               String         @id @default(cuid())
+  projectId        String
+  project          HousingProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  inspector        String // salokaId admin/inspektur
+  dindingStruktur  Int
+  atapPlafon       Int
+  instalasiListrik Int
+  instalasiAir     Int
+  pintuJendela     Int
+  drainase         Int
+  totalScore       Float
+  band             String // MERAH / KUNING / HIJAU (dihitung server)
+  notes            String?        @db.Text
+  inspectedAt      DateTime       @default(now())
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([projectId])
 }
