@@ -3,8 +3,8 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { AuthGuard } from "@/components/shared/AuthGuard";
-import { useFavoriteModal } from "@/components/shared/FavoriteModalContext";
 import { Building2, CheckCircle2, Clock, MapPin, Search } from "lucide-react";
+import DeveloperVerificationAdmin from "@/components/admin/DeveloperVerificationAdmin";
 
 interface DeveloperRow {
   id: string;
@@ -56,8 +56,7 @@ const INITIAL_DEVELOPERS: DeveloperRow[] = [
 ];
 
 export default function AdminManajemenDeveloperPage() {
-  const { showToast } = useFavoriteModal();
-  const [devs, setDevs] = useState<DeveloperRow[]>(INITIAL_DEVELOPERS);
+  const [devs] = useState<DeveloperRow[]>(INITIAL_DEVELOPERS);
   const [tab, setTab] = useState<"Semua" | "Terverifikasi" | "Menunggu Verifikasi">("Semua");
   const [query, setQuery] = useState("");
 
@@ -71,19 +70,6 @@ export default function AdminManajemenDeveloperPage() {
     });
   }, [devs, tab, query]);
 
-  const handleToggleVerify = (id: string) => {
-    setDevs((prev) =>
-      prev.map((d) =>
-        d.id === id
-          ? {
-              ...d,
-              status: d.status === "Terverifikasi" ? "Menunggu Verifikasi" : "Terverifikasi",
-            }
-          : d
-      )
-    );
-    showToast("Berhasil!", "Status verifikasi developer berhasil diperbarui.");
-  };
 
   return (
     <AuthGuard allowedRoles={["ADMIN"]}>
@@ -105,7 +91,13 @@ export default function AdminManajemenDeveloperPage() {
           </Link>
         </header>
 
+        <DeveloperVerificationAdmin />
+
         <section className="rk-card p-5 space-y-4">
+          <div>
+            <h2 className="text-sm font-extrabold text-[#0F172A]">Data Contoh Developer</h2>
+            <p className="text-[11px] text-[#64748B]">Daftar contoh lama, belum terhubung API — status di bawah bukan status verifikasi nyata. Verifikasi nyata ada di panel di atas.</p>
+          </div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F4F9FE] border border-[#DCEBF7] self-start">
               {(["Semua", "Terverifikasi", "Menunggu Verifikasi"] as const).map((item) => (
@@ -181,17 +173,7 @@ export default function AdminManajemenDeveloperPage() {
                     </span>
                     <span className="text-[11px] text-[#64748B]">Inventori Terdaftar</span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleToggleVerify(d.id)}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
-                      d.status === "Terverifikasi"
-                        ? "border border-[#DCEBF7] bg-white hover:bg-[#F4F9FE] text-[#0F172A]"
-                        : "rk-btn-primary text-white"
-                    }`}
-                  >
-                    {d.status === "Terverifikasi" ? "Batalkan" : "Verifikasi"}
-                  </button>
+                  <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2E8F0] text-[10px] font-bold text-[#64748B]">CONTOH</span>
                 </div>
               </div>
             ))}
