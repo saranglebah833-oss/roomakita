@@ -8,12 +8,16 @@ import ProjectForm, { type ApiProject } from "@/components/developer/ProjectForm
 import { getSiteplanStats, INITIAL_PROPERTIES } from "@/lib/data";
 import { formatRupiah } from "@/lib/format";
 import { Building2, Map as MapIcon, MapPin, Plus, Search, X } from "lucide-react";
+import { BAND_CLS, BAND_LABEL, type InspectionBand } from "@/lib/verification-rules";
+
+interface ApiInspection { projectId: string; totalScore: number; band: InspectionBand; inspectedAt: string }
 
 type StatusTab = "Semua" | "Aktif" | "Siap Huni";
 
 export default function DeveloperProyekPage() {
   const { showToast } = useFavoriteModal();
   const [apiProjects, setApiProjects] = useState<ApiProject[]>([]);
+  const [inspections, setInspections] = useState<ApiInspection[]>([]);
   const [loadError, setLoadError] = useState("");
   const [tab, setTab] = useState<StatusTab>("Semua");
   const [query, setQuery] = useState("");
@@ -27,6 +31,10 @@ export default function DeveloperProyekPage() {
         setApiProjects(data.projects ?? []);
       })
       .catch((e: Error) => setLoadError(e.message));
+    fetch("/api/developer/inspections")
+      .then((r) => r.json())
+      .then((d) => setInspections(d.inspections ?? []))
+      .catch(() => setInspections([]));
   }, []);
 
   const existing = useMemo(
@@ -118,6 +126,18 @@ export default function DeveloperProyekPage() {
                           : "bg-amber-50 text-amber-700 border-amber-200"}`}>
                           {proj.isVerified ? "Terverifikasi" : "Menunggu Verifikasi"} &bull; {proj.certificateType}
                         </span>
+                        {(() => {
+                          const insp = inspections.find((i) => i.projectId === proj.id);
+                          return insp ? (
+                            <span className={`px-2.5 py-0.5 rounded-full border text-[10px] font-bold num-tabular ${BAND_CLS[insp.band]}`}>
+                              Inspeksi {insp.totalScore}% &bull; {BAND_LABEL[insp.band]}
+                            </span>
+                          ) : (
+                            <span className="px-2.5 py-0.5 rounded-full bg-white text-[#64748B] border border-[#E2E8F0] text-[10px] font-bold">
+                              Belum Diinspeksi
+                            </span>
+                          );
+                        })()}
                       </div>
                       <p className="text-xs text-[#64748B] flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-[#0091DA]" /> {proj.address}, {proj.city}
