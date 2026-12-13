@@ -77,6 +77,61 @@ model WalletLedger {
   createdAt       DateTime       @default(now())
 }
 
+// Perumahan yang diupload developer lewat /developer/proyek.
+// DEVELOPER tidak ada di enum Role (auth runtime di luar Prisma),
+// jadi pemilik disimpan sebagai developerCompany + createdBy (salokaId).
+model HousingProject {
+  id                 String     @id @default(cuid())
+  name               String
+  developerCompany   String
+  createdBy          String // salokaId developer yang membuat
+  address            String
+  city               String
+  province           String?
+  latitude           Float?
+  longitude          Float?
+  description        String?    @db.Text
+  facilities         String[]   @default([])
+  developmentStatus  String     @default("Dalam Pembangunan") // Siap Huni / Dalam Pembangunan / Tahap Pengembangan / Pre-Launching
+  certificateType    String // SHM / HGB / SHGB / HPL / AJB / Girik / Lainnya
+  imbPbg             String? // nomor IMB/PBG bila sudah terbit
+  coverImage         String?    @db.Text // URL http(s) atau data URL (demo); production sebaiknya object storage
+  galleryImages      String[]   @default([])
+  siteplanImage      String?    @db.Text
+  bookingFee         Decimal    @default(0) @db.Decimal(15, 2)
+  paymentSchemes     String[]   @default([]) // KPR / CASH / CASH_BERTAHAP
+  promo              String?
+  isVerified         Boolean    @default(false) // diverifikasi admin, tidak pernah auto-true dari form
+  unitTypes          UnitType[]
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  @@index([developerCompany])
+  @@index([createdBy])
+}
+
+model UnitType {
+  id             String         @id @default(cuid())
+  projectId      String
+  project        HousingProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name           String // contoh: Tipe 45/84
+  price          Decimal        @db.Decimal(15, 2)
+  landArea       Float // LT m2
+  buildingArea   Float // LB m2
+  bedrooms       Int            @default(0)
+  bathrooms      Int            @default(0)
+  carport        Int            @default(0)
+  floors         Int            @default(1)
+  electricityVa  Int? // daya listrik VA
+  waterSource    String? // PDAM / Sumur Bor / dll
+  totalStock     Int            @default(0)
+  availableStock Int            @default(0)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([projectId])
+}
+
 model ApprovalLog {
   id              String         @id @default(cuid())
   transactionId   String
