@@ -36,7 +36,10 @@ export function BoosterBanner() {
   const go = (d: number) => setIdx((i) => (i + d + banners.length) % banners.length);
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-[#DCEBF7] bg-[#062966]">
+    <section aria-label="Banner iklan" className="relative overflow-hidden rounded-3xl border border-[#B3E2FA] shadow-[0_20px_45px_-22px_rgba(6,41,102,0.5)] bg-[#062966]">
+      <span className="absolute right-3 top-3 z-10 rounded-full bg-black/45 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+        Iklan
+      </span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={b.imageUrl} alt={b.headline} className="h-44 w-full object-cover sm:h-56" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#062966]/85 via-[#062966]/40 to-transparent" />
