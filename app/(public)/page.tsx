@@ -5,7 +5,7 @@ import { Footer } from "@/components/shared/Footer";
 import { FeaturedPropertiesGrid } from "@/components/modules/FeaturedPropertiesGrid";
 import { BoosterBanner } from "@/components/public/BoosterBanner";
 import { INITIAL_PROPERTIES } from "@/lib/data";
-import { ShieldCheck, Search, GitFork, Wallet, Sparkles, Headphones } from "lucide-react";
+import { ShieldCheck, Search, Map, Landmark, Sparkles, Headphones } from "lucide-react";
 
 export default function LandingPage() {
   const featuredProperties = INITIAL_PROPERTIES.slice(0, 3);
@@ -57,15 +57,24 @@ export default function LandingPage() {
             </form>
           </div>
 
-          {/* Right Framed House Image */}
+          {/* Right Framed House Image: kartu terpisah jelas dari latar hero */}
           <div className="lg:col-span-6 relative z-10">
-            <div className="rounded-2xl overflow-hidden border-4 border-white shadow-lg bg-white">
+            <figure className="relative rounded-3xl overflow-hidden border border-[#B3E2FA] ring-4 ring-white/70 shadow-[0_24px_50px_-20px_rgba(6,41,102,0.45)] bg-white">
               <img
                 src={heroProperty.imageUrl}
                 alt={heroProperty.title}
                 className="w-full h-[240px] md:h-[310px] object-cover"
               />
-            </div>
+              <figcaption className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-2xl bg-white/95 px-4 py-2.5 shadow-md backdrop-blur">
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-extrabold text-[#0F172A]">{heroProperty.title}</span>
+                  <span className="block text-[11px] font-semibold text-[#64748B]">{heroProperty.location}</span>
+                </span>
+                <span className="shrink-0 rounded-full bg-[#E6F5FC] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#0091DA]">
+                  Properti Unggulan
+                </span>
+              </figcaption>
+            </figure>
           </div>
         </div>
 
@@ -86,8 +95,8 @@ export default function LandingPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { icon: ShieldCheck, label: "Properti Terpercaya" },
-            { icon: GitFork, label: "Jaringan Affiliate" },
-            { icon: Wallet, label: "Komisi Menarik" },
+            { icon: Map, label: "Siteplan Transparan" },
+            { icon: Landmark, label: "KPR Terpandu" },
             { icon: Sparkles, label: "Mudah Digunakan" },
           ].map((item) => {
             const Icon = item.icon;
@@ -175,7 +184,7 @@ export default function LandingPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { icon: ShieldCheck, label: "Platform Terpercaya" },
-            { icon: Wallet, label: "Komisi Menarik" },
+            { icon: Landmark, label: "KPR Terpandu" },
             { icon: Sparkles, label: "Mudah Digunakan" },
             { icon: Headphones, label: "Dukungan Profesional" },
           ].map((item) => {
