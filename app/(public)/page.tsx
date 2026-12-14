@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
 import { FeaturedPropertiesGrid } from "@/components/modules/FeaturedPropertiesGrid";
+import { BoosterBanner } from "@/components/public/BoosterBanner";
 import { INITIAL_PROPERTIES } from "@/lib/data";
 import { ShieldCheck, Search, GitFork, Wallet, Sparkles, Headphones } from "lucide-react";
 
@@ -103,6 +104,11 @@ export default function LandingPage() {
             );
           })}
         </div>
+      </section>
+
+      {/* BANNER IKLAN BOOSTER (approved admin, periode aktif) */}
+      <section className="max-w-[1440px] w-full mx-auto px-4 md:px-8 pt-6">
+        <BoosterBanner />
       </section>
 
       {/* PROPERTI UNGGULAN */}
