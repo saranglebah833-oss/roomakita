@@ -18,7 +18,7 @@ function isPublicPage(pathname: string): boolean {
 
 function getRequiredRolesForPage(pathname: string): UserRole[] | null {
   if (
-    pathname === "/dashboard" ||
+    pathname === "/dashboard" || pathname.startsWith("/dashboard/") ||
     pathname.startsWith("/target-rumah") ||
     pathname.startsWith("/wallet") ||
     pathname.startsWith("/referral") ||
@@ -29,6 +29,9 @@ function getRequiredRolesForPage(pathname: string): UserRole[] | null {
     pathname.startsWith("/kyc")
   ) {
     return ["USER"];
+  }
+  if (pathname === "/bank" || pathname.startsWith("/bank/")) {
+    return ["BANK"];
   }
   if (pathname === "/developer" || pathname.startsWith("/developer/")) {
     return ["DEVELOPER"];
@@ -73,7 +76,11 @@ export async function middleware(request: NextRequest) {
 
   // 1. API route protection
   if (pathname.startsWith("/api/")) {
-    if (pathname.startsWith("/api/auth/") || pathname === "/api/ai/chat") {
+    if (
+      pathname.startsWith("/api/auth/") ||
+      pathname === "/api/ai/chat" ||
+      (pathname.startsWith("/api/public/") && request.method === "GET")
+    ) {
       return NextResponse.next();
     }
     if (pathname === "/api/support/tickets" && request.method === "POST") {
@@ -106,6 +113,20 @@ export async function middleware(request: NextRequest) {
     ) {
       return NextResponse.json(
         { error: "Akses ditolak: Endpoint khusus Developer atau Admin." },
+        { status: 403 }
+      );
+    }
+
+    if (pathname.startsWith("/api/bank/") && session.role !== "BANK") {
+      return NextResponse.json(
+        { error: "Akses ditolak: Endpoint khusus Admin Bank." },
+        { status: 403 }
+      );
+    }
+
+    if (pathname.startsWith("/api/member/") && session.role !== "USER") {
+      return NextResponse.json(
+        { error: "Akses ditolak: Endpoint khusus Member." },
         { status: 403 }
       );
     }
