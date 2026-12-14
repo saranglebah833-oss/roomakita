@@ -104,6 +104,10 @@ model HousingProject {
   isVerified         Boolean    @default(false) // diverifikasi admin, tidak pernah auto-true dari form
   unitTypes          UnitType[]
   inspections        HouseInspection[]
+  units              ProjectUnit[]
+  videos             ProjectVideo[]
+  banners            BannerRequest[]
+  events             Event[]
   createdAt          DateTime   @default(now())
   updatedAt          DateTime   @updatedAt
 
@@ -198,4 +202,152 @@ model HouseInspection {
   updatedAt        DateTime       @updatedAt
 
   @@index([projectId])
+}
+
+// --- Putaran 3 (2026-12-14): unit/kavling, video, banner booster,
+// event, bank + pengajuan KPR, notifikasi in-app. ---
+// Siteplan BUKAN drawing: foto siteplan di HousingProject.siteplanImage,
+// unit individual di bawah ini dengan kode + status by system.
+model ProjectUnit {
+  id            String         @id @default(cuid())
+  projectId     String
+  project       HousingProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  unitTypeId    String
+  unitTypeName  String // denormalisasi nama kategori/tipe untuk tampilan siteplan
+  code          String // kode blok-nomor, unik per proyek, mis. A1
+  status        String         @default("TERSEDIA") // TERSEDIA / TERBOOKING / PROSES_BANK / TERJUAL
+  priceOverride Decimal?       @db.Decimal(15, 2)
+  description   String?        @db.Text
+  denahImages   String[]       @default([])
+  photoImages   String[]       @default([])
+  kprApplications KprApplication[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@unique([projectId, code])
+  @@index([projectId, status])
+}
+
+model ProjectVideo {
+  id           String         @id @default(cuid())
+  projectId    String
+  project      HousingProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title        String
+  videoUrl     String         @db.Text // YouTube / MP4 URL, bukan upload file besar
+  thumbnailUrl String?        @db.Text
+  createdBy    String
+  createdAt    DateTime       @default(now())
+
+  @@index([projectId])
+}
+
+model BannerRequest {
+  id               String         @id @default(cuid())
+  projectId        String
+  project          HousingProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  developerCompany String
+  headline         String
+  imageUrl         String         @db.Text
+  ctaLabel         String         @default("Lihat Proyek")
+  startDate        DateTime
+  endDate          DateTime
+  status           String         @default("MENUNGGU") // MENUNGGU / DISETUJUI / DITOLAK
+  reviewNote       String?
+  reviewedBy       String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([status, startDate, endDate])
+}
+
+model Event {
+  id            String         @id @default(cuid())
+  title         String
+  type          String // GATHERING / TRAINING
+  startsAt      DateTime
+  endsAt        DateTime?
+  location      String
+  quota         Int            @default(0) // 0 = tanpa batas
+  description   String?        @db.Text
+  projectId     String?
+  project       HousingProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  organizerRole String // DEVELOPER / ADMIN
+  organizerName String
+  organizerId   String // salokaId
+  status        String         @default("MENUNGGU") // event developer perlu approval admin
+  reviewNote    String?
+  rsvps         EventRsvp[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([status, startsAt])
+}
+
+model EventRsvp {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  memberId  String // salokaId
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, memberId])
+}
+
+model Bank {
+  id           String           @id // slug, mis. bank-demo-nusantara
+  name         String
+  applications KprApplication[]
+  notifications AppNotification[]
+  createdAt    DateTime         @default(now())
+}
+
+model KprApplication {
+  id          String        @id @default(cuid())
+  memberId    String // salokaId member
+  memberName  String
+  memberEmail String
+  projectId   String
+  projectName String
+  unitId      String
+  unit        ProjectUnit   @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  unitCode    String
+  unitTypeName String
+  bankId      String?
+  bank        Bank?         @relation(fields: [bankId], references: [id])
+  bankName    String?
+  status      String        @default("BOOKING") // BOOKING / MENUNGGU_BANK / DISETUJUI / DITOLAK
+  reviewNote  String?
+  reviewedBy  String?
+  documents   KprDocument[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([memberId])
+  @@index([bankId, status])
+  @@index([unitId, status])
+}
+
+model KprDocument {
+  id            String         @id @default(cuid())
+  applicationId String
+  application   KprApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  docType       String // KTP / KK / NPWP / SLIP_GAJI / REKENING_KORAN / PENDUKUNG
+  fileUrl       String         @db.Text
+  createdAt     DateTime       @default(now())
+
+  @@unique([applicationId, docType])
+}
+
+model AppNotification {
+  id            String   @id @default(cuid())
+  bankId        String?
+  bank          Bank?    @relation(fields: [bankId], references: [id])
+  recipientRole String // BANK
+  title         String
+  body          String   @db.Text
+  applicationId String?
+  isRead        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([bankId, isRead])
 }
