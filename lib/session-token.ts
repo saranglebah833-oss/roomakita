@@ -1,4 +1,4 @@
-export type UserRole = "USER" | "DEVELOPER" | "ADMIN";
+export type UserRole = "USER" | "DEVELOPER" | "ADMIN" | "BANK";
 
 export interface SessionPayload {
   salokaId: string;
@@ -6,6 +6,8 @@ export interface SessionPayload {
   role: UserRole;
   email: string;
   developerCompany?: string;
+  bankId?: string;
+  bankName?: string;
   exp: number;
 }
 
@@ -87,5 +89,6 @@ export async function verifySessionToken(token: string | undefined | null): Prom
 export function getHomeRouteByRole(role: UserRole): string {
   if (role === "ADMIN") return "/admin";
   if (role === "DEVELOPER") return "/developer";
+  if (role === "BANK") return "/bank";
   return "/dashboard";
 }

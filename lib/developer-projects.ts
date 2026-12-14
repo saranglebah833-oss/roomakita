@@ -188,3 +188,42 @@ export async function setProjectVerified(id: string, isVerified: boolean): Promi
   }).catch(() => null);
   return row ? serialize(row) : null;
 }
+
+export async function listVerifiedProjects(): Promise<StoredProject[]> {
+  const all = await listProjects("", true);
+  return all.filter((p) => p.isVerified);
+}
+
+export async function updateProjectSiteplan(
+  id: string, siteplanImage: string | null
+): Promise<StoredProject | null> {
+  if (!hasDb()) {
+    const p = memory().find((x) => x.id === id);
+    if (!p) return null;
+    p.siteplanImage = siteplanImage;
+    p.updatedAt = new Date().toISOString();
+    return p;
+  }
+  const { prisma } = await import("@/lib/prisma");
+  const row = await prisma.housingProject.update({
+    where: { id }, data: { siteplanImage }, include: { unitTypes: true },
+  }).catch(() => null);
+  return row ? serialize(row) : null;
+}
+
+// Stok tipe mengikuti status unit: booking -1, reject bank +1.
+export async function adjustUnitTypeStock(
+  projectId: string, unitTypeId: string, delta: number
+): Promise<void> {
+  if (!hasDb()) {
+    const p = memory().find((x) => x.id === projectId);
+    const t = p?.unitTypes.find((u) => u.id === unitTypeId);
+    if (t) t.availableStock = Math.max(0, Math.min(t.totalStock, t.availableStock + delta));
+    return;
+  }
+  const { prisma } = await import("@/lib/prisma");
+  const t = await prisma.unitType.findUnique({ where: { id: unitTypeId } });
+  if (!t) return;
+  const next = Math.max(0, Math.min(t.totalStock, t.availableStock + delta));
+  await prisma.unitType.update({ where: { id: unitTypeId }, data: { availableStock: next } });
+}

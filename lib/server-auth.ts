@@ -15,6 +15,8 @@ export interface ServerUserRecord {
   email: string;
   passwordHash: string;
   developerCompany?: string;
+  bankId?: string;
+  bankName?: string;
 }
 
 export function hashPassword(password: string): string {
@@ -81,6 +83,24 @@ function getInitialSeedUsers(): ServerUserRecord[] {
       role: "ADMIN",
       email: "admin.siti@saloka.id",
       passwordHash: hashPassword(defaultSeedPass),
+    },
+    {
+      salokaId: "bank_demo",
+      fullName: "Admin Bank Demo Nusantara",
+      role: "BANK",
+      email: "bank@rumahkita.demo",
+      passwordHash: hashPassword(defaultSeedPass),
+      bankId: "bank-demo-nusantara",
+      bankName: "Bank Demo Nusantara",
+    },
+    {
+      salokaId: "bank2_demo",
+      fullName: "Admin Bank Demo Sejahtera",
+      role: "BANK",
+      email: "bank2@rumahkita.demo",
+      passwordHash: hashPassword(defaultSeedPass),
+      bankId: "bank-demo-sejahtera",
+      bankName: "Bank Demo Sejahtera",
     },
   ];
 }

@@ -1,6 +1,6 @@
 "use client";
 
-export type UserRole = "USER" | "DEVELOPER" | "ADMIN";
+export type UserRole = "USER" | "DEVELOPER" | "ADMIN" | "BANK";
 
 export interface AuthSession {
   salokaId: string;
@@ -8,6 +8,8 @@ export interface AuthSession {
   role: UserRole;
   email: string;
   developerCompany?: string;
+  bankId?: string;
+  bankName?: string;
 }
 
 const STORAGE_KEY = "roomakita_auth_session";
