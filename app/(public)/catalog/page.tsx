@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
 import { useFavoriteModal } from "@/components/shared/FavoriteModalContext";
-import { INITIAL_PROPERTIES } from "@/lib/data";
+import { INITIAL_PROPERTIES, type DemoProperty } from "@/lib/data";
 import { formatRupiah } from "@/lib/format";
 import { Search, Heart, MapPin, ArrowRight } from "lucide-react";
 
@@ -21,6 +21,27 @@ export default function CatalogPage() {
   const [areaRange, setAreaRange] = useState<AreaRange>("ALL");
   const [sortBy, setSortBy] = useState<"terbaru" | "termurah" | "termahal">("terbaru");
 
+  const [apiProperties, setApiProperties] = useState<DemoProperty[]>([]);
+  useEffect(() => {
+    // Proyek developer terverifikasi dari API ikut tampil di katalog publik.
+    fetch("/api/public/projects", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { projects: [] }))
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .then((j) => setApiProperties((j.projects ?? []).map((p: any) => {
+        const t = p.unitTypes?.[0] ?? {};
+        return {
+          id: p.id, title: p.name, developer: p.developerCompany,
+          price: Math.min(...(p.unitTypes?.map((u: any) => u.price) ?? [0])),
+          certificateType: ["SHM", "HGB"].includes(p.certificateType) ? p.certificateType : "SHM",
+          isVerified: true, type: "Rumah", location: p.address, city: p.city,
+          developmentStatus: p.developmentStatus, description: p.description ?? undefined,
+          bedrooms: t.bedrooms ?? 0, bathrooms: t.bathrooms ?? 0,
+          buildingArea: t.buildingArea ?? 0, landArea: t.landArea ?? 0,
+          imageUrl: p.coverImage || "/images/logo-roomakita.webp", features: p.facilities ?? [],
+        } as DemoProperty;
+      })))
+      .catch(() => setApiProperties([]));
+  }, []);
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -36,7 +57,7 @@ export default function CatalogPage() {
     setAreaRange("ALL");
   };
 
-  const filteredProperties = INITIAL_PROPERTIES.filter((p) => {
+  const filteredProperties = [...apiProperties, ...INITIAL_PROPERTIES].filter((p) => {
     const q = searchTerm.trim().toLowerCase();
     const matchesSearch =
       !q ||
