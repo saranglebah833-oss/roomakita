@@ -45,6 +45,7 @@ export function Sidebar() {
   const currentSession = session;
   const isAdmin = currentSession.role === "ADMIN";
   const isDeveloper = currentSession.role === "DEVELOPER";
+  const isBank = currentSession.role === "BANK";
 
   const handleLogout = () => {
     logout();
@@ -59,6 +60,8 @@ export function Sidebar() {
     { href: "/wallet", label: "Komisi Saya", icon: Wallet },
     { href: "/transactions", label: "Transaksi Saya", icon: Clock },
     { href: "/target-rumah", label: "Target Rumah", icon: Target },
+    { href: "/dashboard/kpr", label: "Pengajuan KPR", icon: FileText },
+    { href: "/dashboard/event", label: "Kalender Event", icon: Clock },
     { href: "/profil", label: "Profil Member", icon: UserCheck },
     { href: "/pengaturan", label: "Pengaturan", icon: Settings },
     { href: "/bantuan", label: "Bantuan", icon: HelpCircle },
@@ -70,7 +73,8 @@ export function Sidebar() {
     { href: "/developer/proyek", label: "Manajemen Proyek", icon: Building2 },
     { href: "/developer/verifikasi", label: "Verifikasi Developer", icon: ShieldCheck },
     { href: "/properties", label: "Properti / Listing", icon: Home },
-    { href: "/listing/prop-royal-garden/siteplan/builder", label: "Siteplan", icon: MapPin },
+    { href: "/developer/rumah", label: "Upload Rumah & Siteplan", icon: MapPin },
+    { href: "/developer/konten", label: "Video, Banner & Event", icon: FileText },
     { href: "/developer/penjualan", label: "Booking & Penjualan", icon: Clock },
     { href: "/developer/laporan", label: "Laporan Penjualan", icon: BarChart3 },
     { href: "/bantuan", label: "Bantuan", icon: HelpCircle },
@@ -84,10 +88,15 @@ export function Sidebar() {
     { href: "/approvals", label: "Approval & Verifikasi", icon: ShieldCheck },
     { href: "/properties", label: "Manajemen Properti", icon: Home },
     { href: "/coretax", label: "Komisi & Ledger", icon: FileText },
+    { href: "/admin/konten", label: "Banner & Event", icon: FileText },
     { href: "/support-tickets", label: "Support Ticket", icon: Headphones },
   ];
 
-  const activeLinks = isAdmin ? adminLinks : isDeveloper ? developerLinks : userLinks;
+  const bankLinks = [
+    { href: "/bank", label: "Pengajuan KPR Masuk", icon: FileText },
+    { href: "/bantuan", label: "Bantuan", icon: HelpCircle },
+  ];
+  const activeLinks = isAdmin ? adminLinks : isDeveloper ? developerLinks : isBank ? bankLinks : userLinks;
 
   return (
     <aside
@@ -109,7 +118,8 @@ export function Sidebar() {
             const isExactRoot =
               item.href === "/dashboard" ||
               item.href === "/developer" ||
-              item.href === "/admin";
+              item.href === "/admin" ||
+              item.href === "/bank";
             const isActive = isExactRoot
               ? pathname === item.href
               : pathname === item.href || pathname.startsWith(item.href);
