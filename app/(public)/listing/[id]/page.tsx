@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
 import { PropertyDetailView } from "@/components/modules/PropertyDetailView";
+import { ApiProjectDetail } from "@/components/public/ApiProjectDetail";
 import { INITIAL_PROPERTIES, SITEPLAN_DATA } from "@/lib/data";
 
 export function generateStaticParams() {
@@ -17,7 +18,20 @@ export default async function PropertyDetailPage({
 }) {
   const resolved = await params;
   const id = resolved?.id || "prop-slk-b3-12";
-  const property = INITIAL_PROPERTIES.find((p) => p.id === id) || INITIAL_PROPERTIES[0];
+  const staticProperty = INITIAL_PROPERTIES.find((p) => p.id === id);
+  if (!staticProperty) {
+    // Proyek developer dari API (terverifikasi) — detail + video preview.
+    return (
+      <div className="min-h-screen w-full max-w-full flex flex-col bg-[#F4F9FE] overflow-x-hidden">
+        <Navbar />
+        <main className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-6 flex-1">
+          <ApiProjectDetail projectId={id} />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+  const property = staticProperty;
 
   const kavlings = SITEPLAN_DATA[property.id] ?? [];
 
