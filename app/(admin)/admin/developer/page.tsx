@@ -4,6 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { AuthGuard } from "@/components/shared/AuthGuard";
 import DeveloperVerificationAdmin from "@/components/admin/DeveloperVerificationAdmin";
+import { INITIAL_PROPERTIES } from "@/lib/data";
+import { formatRupiah } from "@/lib/format";
 
 export default function AdminManajemenDeveloperPage() {
   return (
@@ -19,6 +21,18 @@ export default function AdminManajemenDeveloperPage() {
           </Link>
         </header>
         <DeveloperVerificationAdmin />
+        <section className="rk-card p-5 space-y-3">
+          <h2 className="text-base font-extrabold text-[#0F172A]">Data Contoh Developer</h2>
+          {INITIAL_PROPERTIES.map((d) => (
+            <div key={d.id} className="p-3 rounded-2xl border border-[#DCEBF7] bg-white flex items-center gap-3">
+              <img src={d.imageUrl} alt={d.title} className="w-20 h-14 rounded-xl object-cover border border-[#DCEBF7] shrink-0" />
+              <div className="min-w-0">
+                <h3 className="text-sm font-extrabold text-[#0F172A] truncate">{d.title} <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">CONTOH</span></h3>
+                <p className="text-xs text-[#64748B]">{d.developer} &bull; {d.location}, {d.city} &bull; {formatRupiah(d.price)}</p>
+              </div>
+            </div>
+          ))}
+        </section>
       </div>
     </AuthGuard>
   );
