@@ -5,6 +5,7 @@ import { AuthGuard } from "@/components/shared/AuthGuard";
 import { useFavoriteModal } from "@/components/shared/FavoriteModalContext";
 import ProjectForm, { type ApiProject } from "@/components/developer/ProjectForm";
 import { formatRupiah } from "@/lib/format";
+import { INITIAL_PROPERTIES } from "@/lib/data";
 import { Building2, MapPin, Plus, Search, X } from "lucide-react";
 import { BAND_CLS, BAND_LABEL, type InspectionBand } from "@/lib/verification-rules";
 
@@ -146,6 +147,19 @@ export default function DeveloperProyekPage() {
               );
             })}
 
+          </div>
+          <h3 className="text-sm font-extrabold text-[#0F172A] pt-2">Proyek Contoh</h3>
+          <div className="space-y-3">
+            {INITIAL_PROPERTIES.filter((d) => matchQ(d.title, `${d.location} ${d.city}`)).map((d) => (
+              <div key={d.id} className="p-4 rounded-2xl border border-[#DCEBF7] bg-white flex items-center gap-4">
+                <img src={d.imageUrl} alt={d.title} className="w-24 h-16 rounded-xl object-cover border border-[#DCEBF7] shrink-0" />
+                <div className="min-w-0">
+                  <h4 className="text-sm font-extrabold text-[#0F172A] truncate">{d.title} <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">CONTOH</span></h4>
+                  <p className="text-xs text-[#64748B]">{d.developer} &bull; {d.location}, {d.city}</p>
+                  <p className="text-xs font-bold text-[#0091DA] num-tabular">Mulai {formatRupiah(d.price)} &bull; {d.developmentStatus}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       </div>
