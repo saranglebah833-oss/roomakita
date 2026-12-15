@@ -1,15 +1,25 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
-import { FeaturedPropertiesGrid } from "@/components/modules/FeaturedPropertiesGrid";
 import { BoosterBanner } from "@/components/public/BoosterBanner";
-import { INITIAL_PROPERTIES } from "@/lib/data";
+import { formatRupiah } from "@/lib/format";
+import { MapPin } from "lucide-react";
 import { ShieldCheck, Search, Map, Landmark, Sparkles, Headphones } from "lucide-react";
 
+interface PublicProject { id: string; name: string; developerCompany: string; address: string; city: string; coverImage: string | null; unitTypes: { price: number }[] }
+
 export default function LandingPage() {
-  const featuredProperties = INITIAL_PROPERTIES.slice(0, 3);
-  const heroProperty = INITIAL_PROPERTIES[0];
+  const [projects, setProjects] = useState<PublicProject[]>([]);
+  useEffect(() => {
+    fetch("/api/public/projects", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { projects: [] }))
+      .then((j) => setProjects(j.projects ?? []))
+      .catch(() => setProjects([]));
+  }, []);
+  const heroProperty = projects[0];
 
   return (
     <div
@@ -61,14 +71,14 @@ export default function LandingPage() {
           <div className="lg:col-span-6 relative z-10">
             <figure className="relative rounded-3xl overflow-hidden border border-[#B3E2FA] ring-4 ring-white/70 shadow-[0_24px_50px_-20px_rgba(6,41,102,0.45)] bg-white">
               <img
-                src={heroProperty.imageUrl}
-                alt={heroProperty.title}
+                src={heroProperty?.coverImage || "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80"}
+                alt={heroProperty?.name || "RoomaKita"}
                 className="w-full h-[240px] md:h-[310px] object-cover"
               />
               <figcaption className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-2xl bg-white/95 px-4 py-2.5 shadow-md backdrop-blur">
                 <span className="min-w-0">
-                  <span className="block truncate text-xs font-extrabold text-[#0F172A]">{heroProperty.title}</span>
-                  <span className="block text-[11px] font-semibold text-[#64748B]">{heroProperty.location}</span>
+                  <span className="block truncate text-xs font-extrabold text-[#0F172A]">{heroProperty?.name || "Perumahan Terverifikasi RoomaKita"}</span>
+                  <span className="block text-[11px] font-semibold text-[#64748B]">{heroProperty ? `${heroProperty.address}, ${heroProperty.city}` : "Siteplan transparan, KPR terpandu"}</span>
                 </span>
                 <span className="shrink-0 rounded-full bg-[#E6F5FC] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#0091DA]">
                   Properti Unggulan
@@ -134,7 +144,34 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        <FeaturedPropertiesGrid properties={featuredProperties} />
+        {projects.length === 0 ? (
+          <div className="rk-card p-10 text-center">
+            <h3 className="text-base font-extrabold text-[#0F172A]">Belum Ada Perumahan Terverifikasi</h3>
+            <p className="text-xs text-[#64748B] mt-1">Perumahan yang sudah terverifikasi akan tampil di sini.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {projects.slice(0, 3).map((proj) => (
+              <Link key={proj.id} href={`/listing/${proj.id}`} className="rk-card overflow-hidden hover:border-[#0091DA] transition-colors block">
+                {proj.coverImage ? (
+                  <img src={proj.coverImage} alt={proj.name} className="h-44 w-full object-cover" />
+                ) : (
+                  <div className="h-44 w-full bg-[#E6F5FC] flex items-center justify-center text-[#0091DA] text-xs font-bold">{proj.developerCompany}</div>
+                )}
+                <div className="p-4 flex flex-col gap-1">
+                  <h3 className="text-sm font-extrabold text-[#0F172A] line-clamp-1">{proj.name}</h3>
+                  <span className="text-sm font-extrabold text-[#0091DA] num-tabular">
+                    Mulai {formatRupiah(proj.unitTypes.length ? Math.min(...proj.unitTypes.map((u) => u.price)) : 0)}
+                  </span>
+                  <p className="text-xs text-[#64748B] flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-[#0091DA] shrink-0" />
+                    <span className="truncate">{proj.address}, {proj.city}</span>
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* SIGNATURE BANNER: "Share the Marketplace, Not the Product." */}
@@ -158,7 +195,7 @@ export default function LandingPage() {
                 Jelajahi Katalog
               </Link>
               <Link
-                href="/listing/prop-royal-garden/siteplan"
+                href="/catalog"
                 className="px-4 py-2 rounded-xl bg-[#0091DA] hover:bg-[#007AB8] text-white text-xs font-bold transition-colors"
               >
                 Lihat Siteplan
