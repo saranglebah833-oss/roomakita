@@ -2,7 +2,7 @@
 // brosur harga Tectona/Aruna dari arik; Agathis harga promo lama Rp495jt).
 // Ditulis di kode supaya awet redeploy pada mode in-memory; bila
 // DATABASE_URL terisi, seed ini tidak dipakai (data wajib masuk DB).
-// Proyek isVerified=false: belum tampil publik sampai admin verify.
+// Keputusan pemilik 2026-12-15: bypass syarat verifikasi khusus Parahyangan.
 import type { StoredProject } from "@/lib/developer-projects";
 import type { StoredUnit, UnitStatus } from "@/lib/units";
 
@@ -24,7 +24,7 @@ export const parahyanganProject = (): StoredProject => ({
   coverImage: null, galleryImages: [], siteplanImage: null, bookingFee: 500000,
   paymentSchemes: ["KPR", "CASH"],
   promo: "DP mulai Rp5 juta sampai terima kunci, gratis biaya akad",
-  isVerified: false, createdAt: NOW, updatedAt: NOW,
+  isVerified: true, createdAt: NOW, updatedAt: NOW,
   unitTypes: [
     type("parahyangan-tectona", "Tectona 75/84", 995000000, 84, 75, 3, 2, 2, 11, 8),
     type("parahyangan-agathis", "Agathis 50/66", 495000000, 66, 50, 2, 2, 1, 36, 10),
