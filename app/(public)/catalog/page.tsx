@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
 import { useFavoriteModal } from "@/components/shared/FavoriteModalContext";
-import { INITIAL_PROPERTIES, type DemoProperty } from "@/lib/data";
 import { formatRupiah } from "@/lib/format";
 import { Search, Heart, MapPin, ArrowRight } from "lucide-react";
 
@@ -21,7 +20,7 @@ export default function CatalogPage() {
   const [areaRange, setAreaRange] = useState<AreaRange>("ALL");
   const [sortBy, setSortBy] = useState<"terbaru" | "termurah" | "termahal">("terbaru");
 
-  const [apiProperties, setApiProperties] = useState<DemoProperty[]>([]);
+  const [apiProperties, setApiProperties] = useState<any[]>([]);
   useEffect(() => {
     // Proyek developer terverifikasi dari API ikut tampil di katalog publik.
     fetch("/api/public/projects", { cache: "no-store" })
@@ -38,7 +37,7 @@ export default function CatalogPage() {
           bedrooms: t.bedrooms ?? 0, bathrooms: t.bathrooms ?? 0,
           buildingArea: t.buildingArea ?? 0, landArea: t.landArea ?? 0,
           imageUrl: p.coverImage || "/images/logo-roomakita.webp", features: p.facilities ?? [],
-        } as DemoProperty;
+        };
       })))
       .catch(() => setApiProperties([]));
   }, []);
@@ -57,7 +56,7 @@ export default function CatalogPage() {
     setAreaRange("ALL");
   };
 
-  const filteredProperties = [...apiProperties, ...INITIAL_PROPERTIES].filter((p) => {
+  const filteredProperties = apiProperties.filter((p) => {
     const q = searchTerm.trim().toLowerCase();
     const matchesSearch =
       !q ||
@@ -264,9 +263,9 @@ export default function CatalogPage() {
                 <div className="w-12 h-12 rounded-2xl bg-[#E6F5FC] text-[#0091DA] flex items-center justify-center">
                   <Search className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-extrabold text-[#0F172A]">Data Tidak Ditemukan</h3>
+                <h3 className="text-base font-extrabold text-[#0F172A]">Belum Ada Perumahan Terverifikasi</h3>
                 <p className="text-xs text-[#64748B]">
-                  Data yang Anda cari tidak tersedia.
+                  Perumahan yang sudah terverifikasi akan tampil di sini.
                 </p>
                 <button
                   type="button"
