@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ClipboardCheck, ImageOff, MapPin } from "lucide-react";
-import { formatRupiah } from "@/lib/format";
+import { ImageOff, MapPin } from "lucide-react";
+import { UnitDetailModal, type ModalInspection } from "@/components/public/UnitDetailModal";
 
 interface Unit {
   id: string; unitTypeId: string; unitTypeName: string; code: string; status: string;
@@ -13,8 +13,8 @@ interface Unit {
 interface Project {
   id: string; name: string; developerCompany: string; city: string; province: string;
   siteplanImage: string | null; units: Unit[];
-  unitTypes: { id: string; price: number }[];
-  inspection: { totalScore: number; band: string } | null;
+  unitTypes: { id: string; price: number; landArea: number; buildingArea: number; bedrooms: number; bathrooms: number; carport: number; floors: number }[];
+  inspection: ModalInspection | null;
 }
 
 const STATUS: Record<string, { label: string; cls: string; dot: string }> = {
@@ -38,7 +38,6 @@ export function ApiProjectSiteplan({ projectId }: { projectId: string }) {
         if (r.status === 404) return setState("notfound");
         if (!r.ok) throw new Error(d.error || "Gagal memuat siteplan proyek.");
         setProject(d.project);
-        setSelected(d.project.units?.[0] ?? null);
         setState("ok");
       })
       .catch((e) => { setError(e.message); setState("error"); });
@@ -56,8 +55,6 @@ export function ApiProjectSiteplan({ projectId }: { projectId: string }) {
   if (state === "error" || !project)
     return <p className="rk-card p-6 text-xs text-red-600">{error || "Gagal memuat siteplan proyek."}</p>;
 
-  const priceOf = (u: Unit) =>
-    u.priceOverride ?? project.unitTypes.find((t) => t.id === u.unitTypeId)?.price ?? null;
 
   return (
     <div className="space-y-4">
@@ -116,49 +113,9 @@ export function ApiProjectSiteplan({ projectId }: { projectId: string }) {
       </div>
 
       {selected && (
-        <section className="rk-card p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-[#0F172A]">Unit {selected.code} — {selected.unitTypeName}</h2>
-            <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${statusOf(selected.status).cls}`}>
-              {statusOf(selected.status).label}
-            </span>
-          </div>
-          <p className="text-xs text-[#64748B]">
-            Harga: <span className="font-extrabold text-[#0F172A]">{priceOf(selected) != null ? formatRupiah(priceOf(selected)) : "Hubungi developer"}</span>
-          </p>
-          {selected.description && <p className="text-xs leading-relaxed text-[#334155]">{selected.description}</p>}
-          {project.inspection && (
-            <p className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-[#16A34A]">
-              <ClipboardCheck className="h-3.5 w-3.5" />
-              Skor inspeksi proyek: {project.inspection.totalScore} ({project.inspection.band})
-            </p>
-          )}
-          {selected.denahImages.length > 0 && (
-            <div>
-              <h3 className="mb-2 text-xs font-extrabold text-[#0F172A]">Denah Unit</h3>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {selected.denahImages.map((src) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={src} src={src} alt={`Denah unit ${selected.code}`} className="h-36 w-full rounded-xl border border-[#DCEBF7] object-cover" />
-                ))}
-              </div>
-            </div>
-          )}
-          {selected.photoImages.length > 0 && (
-            <div>
-              <h3 className="mb-2 text-xs font-extrabold text-[#0F172A]">Foto Unit</h3>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {selected.photoImages.map((src) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={src} src={src} alt={`Foto unit ${selected.code}`} className="h-36 w-full rounded-xl border border-[#DCEBF7] object-cover" />
-                ))}
-              </div>
-            </div>
-          )}
-          {selected.denahImages.length === 0 && selected.photoImages.length === 0 && (
-            <p className="text-xs text-[#64748B]">Denah dan foto unit ini belum diupload developer.</p>
-          )}
-        </section>
+        <UnitDetailModal unit={selected}
+          unitType={project.unitTypes.find((t) => t.id === selected.unitTypeId)}
+          inspection={project.inspection} onClose={() => setSelected(null)} />
       )}
     </div>
   );

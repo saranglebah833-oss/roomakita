@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BadgeCheck, Bath, BedDouble, Car, ClipboardCheck, LayoutGrid, MapPin, PlayCircle, Ruler } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
+import { UnitDetailModal, type ModalInspection, type ModalUnit } from "@/components/public/UnitDetailModal";
 
 interface UnitType {
   id: string; name: string; price: number; landArea: number; buildingArea: number;
@@ -17,9 +18,9 @@ interface Project {
   bookingFee: number | null; paymentSchemes: string[]; promo: string | null;
   certificateType: string | null; developmentStatus: string | null; isVerified: boolean;
   unitTypes: UnitType[];
-  units: { id: string; unitTypeName: string; code: string; status: string }[];
+  units: ModalUnit[];
   videos: { id: string; title: string; videoUrl: string; thumbnailUrl: string | null }[];
-  inspection: { totalScore: number; band: string } | null;
+  inspection: ModalInspection | null;
 }
 
 const UNIT_STATUS: Record<string, string> = {
@@ -39,6 +40,7 @@ function youtubeEmbed(url: string): string | null {
 
 export function ApiProjectDetail({ projectId }: { projectId: string }) {
   const [project, setProject] = useState<Project | null>(null);
+  const [selectedUnit, setSelectedUnit] = useState<ModalUnit | null>(null);
   const [hero, setHero] = useState<string | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "notfound" | "error">("loading");
   const [error, setError] = useState("");
@@ -212,14 +214,21 @@ export function ApiProjectDetail({ projectId }: { projectId: string }) {
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {project.units.map((u) => (
-              <span key={u.id} title={`${u.unitTypeName} — ${UNIT_LABEL[u.status] ?? u.status}`}
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${UNIT_STATUS[u.status] ?? "border-slate-200 bg-slate-100 text-[#64748B]"}`}>
+              <button key={u.id} type="button" onClick={() => setSelectedUnit(u)}
+                title={`${u.unitTypeName} — ${UNIT_LABEL[u.status] ?? u.status}`}
+                className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-bold hover:border-[#0091DA] ${UNIT_STATUS[u.status] ?? "border-slate-200 bg-slate-100 text-[#64748B]"}`}>
                 {u.code}
-              </span>
+              </button>
             ))}
           </div>
         )}
       </section>
+
+      {selectedUnit && (
+        <UnitDetailModal unit={selectedUnit}
+          unitType={project.unitTypes.find((t) => t.id === selectedUnit.unitTypeId)}
+          inspection={project.inspection} onClose={() => setSelectedUnit(null)} />
+      )}
     </div>
   );
 }
