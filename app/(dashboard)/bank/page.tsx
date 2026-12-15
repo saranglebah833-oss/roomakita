@@ -3,11 +3,11 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { AuthGuard } from "@/components/shared/AuthGuard";
 import { getAuthSession } from "@/lib/auth";
-import { Bell, CheckCircle2, FileText, Landmark, XCircle } from "lucide-react";
+import { Bell, CheckCircle2, Clock, FileText, Landmark, Search, Upload, XCircle } from "lucide-react";
 
 type Application = { id: string; projectName?: string; unitCode?: string; unitTypeName?: string; bankName?: string | null;
   memberName?: string; memberEmail?: string; status: string; documents: { docType: string; fileUrl: string }[];
-  reviewNote?: string | null; createdAt: string };
+  reviewNote?: string | null; sp3kUrl?: string | null; createdAt: string };
 type Notif = { id: string; title: string; body: string; isRead: boolean; createdAt: string; applicationId?: string | null };
 
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -30,6 +30,8 @@ export default function BankPage() {
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [filter, setFilter] = useState("SEMUA");
+  const [query, setQuery] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -49,7 +51,11 @@ export default function BankPage() {
   }, [load]);
 
   const unread = notifs.filter((n) => !n.isRead).length;
-  const pending = apps.filter((a) => a.status === "MENUNGGU_BANK").length;
+  const count = (st: string) => apps.filter((a) => a.status === st).length;
+  const pending = count("MENUNGGU_BANK");
+  const q = query.trim().toLowerCase();
+  const shown = apps.filter((a) => (filter === "SEMUA" || a.status === filter) &&
+    (!q || [a.memberName, a.projectName, a.unitCode, a.unitTypeName].some((v) => (v || "").toLowerCase().includes(q))));
 
   async function markRead(n: Notif) {
     if (n.isRead) return;
@@ -75,6 +81,24 @@ export default function BankPage() {
     finally { setBusyId(""); }
   }
 
+  async function uploadSp3k(app: Application, file: File) {
+    if (file.size > 2 * 1024 * 1024) return setError("File SP3K maksimal 2 MB.");
+    setBusyId(app.id); setError(""); setNotice("");
+    try {
+      const sp3kUrl = await new Promise<string>((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result)); r.onerror = reject; r.readAsDataURL(file);
+      });
+      const res = await fetch("/api/bank/kpr", { method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: app.id, action: "UPLOAD_SP3K", sp3kUrl }) });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(errMsg(json, "Gagal mengunggah SP3K."));
+      setNotice(`SP3K untuk ${app.memberName || "member"} tersimpan.`);
+      await load();
+    } catch (e: any) { setError(e.message); }
+    finally { setBusyId(""); }
+  }
+
   return (
     <AuthGuard allowedRoles={["BANK"]}>
       <div className="space-y-5 max-w-[1160px]">
@@ -87,6 +111,21 @@ export default function BankPage() {
             {pending} menunggu review{unread > 0 ? ` • ${unread} notifikasi baru` : ""}
           </span>
         </header>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { label: "Menunggu Review", value: pending, icon: Clock, cls: "text-[#0091DA] bg-[#E6F5FC]" },
+            { label: "Disetujui", value: count("DISETUJUI"), icon: CheckCircle2, cls: "text-emerald-600 bg-emerald-50" },
+            { label: "Ditolak", value: count("DITOLAK"), icon: XCircle, cls: "text-red-600 bg-red-50" },
+            { label: "Total Pengajuan", value: apps.length, icon: FileText, cls: "text-[#0F172A] bg-[#F1F5F9]" },
+          ].map((c) => (
+            <div key={c.label} className="rk-card px-4 py-3 flex items-center gap-3">
+              <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${c.cls}`}><c.icon className="w-4.5 h-4.5" /></span>
+              <span><span className="block text-lg font-extrabold text-[#0F172A] leading-none">{c.value}</span>
+              <span className="block text-[11px] font-semibold text-[#64748B] mt-1">{c.label}</span></span>
+            </div>
+          ))}
+        </div>
 
         {error && <div className="p-3 rounded-xl text-xs bg-red-50 border border-red-200 text-red-700">{error}</div>}
         {notice && <div className="p-3 rounded-xl text-xs bg-emerald-50 border border-emerald-200 text-emerald-800">{notice}</div>}
@@ -115,9 +154,22 @@ export default function BankPage() {
 
             <section className="rk-card p-5 lg:col-span-2">
               <h2 className="text-base font-extrabold text-[#0F172A] pb-3 border-b border-[#E2E8F0] mb-3">Pengajuan KPR Masuk</h2>
-              {apps.length === 0 ? <p className="text-xs text-[#64748B]">Belum ada pengajuan KPR untuk bank Anda.</p> : (
+              <div className="flex flex-col sm:flex-row gap-2 mb-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {[["SEMUA", "Semua"], ["MENUNGGU_BANK", "Menunggu"], ["DISETUJUI", "Disetujui"], ["DITOLAK", "Ditolak"]].map(([v, label]) => (
+                    <button key={v} type="button" onClick={() => setFilter(v)}
+                      className={`px-3 py-1.5 rounded-full border text-[11px] font-bold cursor-pointer ${filter === v ? "bg-[#0091DA] text-white border-[#0091DA]" : "bg-white text-[#64748B] border-[#E2E8F0] hover:border-[#B3E2FA]"}`}>{label}</button>
+                  ))}
+                </div>
+                <label className="relative flex-1 min-w-[160px]">
+                  <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari member, proyek, unit..."
+                    className="w-full text-xs bg-[#F4F9FE] border border-[#DCEBF7] rounded-xl pl-8 pr-3 py-2 text-[#0F172A] focus:outline-none focus:border-[#0091DA]" />
+                </label>
+              </div>
+              {shown.length === 0 ? <p className="text-xs text-[#64748B]">{apps.length === 0 ? "Belum ada pengajuan KPR untuk bank Anda." : "Tidak ada pengajuan yang cocok dengan filter/pencarian."}</p> : (
                 <div className="space-y-3">
-                  {apps.map((a) => {
+                  {shown.map((a) => {
                     const st = STATUS[a.status] || { label: a.status, cls: "bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]" };
                     const reviewable = a.status === "MENUNGGU_BANK";
                     return (
@@ -138,6 +190,22 @@ export default function BankPage() {
                           ))}
                         </div>
                         {a.reviewNote && !reviewable && <p className="text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 text-[#0F172A]">Catatan review: {a.reviewNote}</p>}
+                        {a.status === "DISETUJUI" && (
+                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            {a.sp3kUrl ? (
+                              <a href={a.sp3kUrl} target="_blank" rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-xs font-bold text-emerald-700 hover:bg-emerald-100">
+                                <FileText className="w-3.5 h-3.5" /> Lihat SP3K
+                              </a>
+                            ) : <span className="text-xs text-[#94A3B8]">SP3K belum diunggah.</span>}
+                            <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#B3E2FA] bg-[#F4F9FE] text-xs font-bold text-[#0091DA] hover:bg-[#E6F5FC] ${busyId === a.id ? "opacity-60 pointer-events-none" : "cursor-pointer"}`}>
+                              <Upload className="w-3.5 h-3.5" /> {busyId === a.id ? "Mengunggah..." : a.sp3kUrl ? "Ganti SP3K" : "Upload SP3K"}
+                              <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" className="hidden"
+                                onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) uploadSp3k(a, f); }} />
+                            </label>
+                            <span className="text-[11px] text-[#94A3B8]">Gambar/PDF maks 2 MB</span>
+                          </div>
+                        )}
                         {reviewable && (
                           <div className="space-y-2 pt-1">
                             <textarea value={notes[a.id] || ""} onChange={(e) => setNotes((s) => ({ ...s, [a.id]: e.target.value }))} rows={2}
