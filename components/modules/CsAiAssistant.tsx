@@ -160,23 +160,8 @@ export function CsAiAssistant() {
 
   return (
     <>
-      <div className="fixed bottom-24 right-5 z-50 lg:bottom-5">
-        {!isOpen && (
-          <button
-            onClick={() => setIsOpen(true)}
-            className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#0099E5] hover:bg-[#0084C7] text-white shadow-md cursor-pointer"
-          >
-            <div className="relative">
-              <Bot className="w-5 h-5 text-white" />
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#10B981] border-2 border-white" />
-            </div>
-            <span className="text-xs font-bold tracking-tight">Customer Service</span>
-          </button>
-        )}
-      </div>
-
       {isOpen && (
-        <div className="fixed bottom-24 right-5 z-50 lg:bottom-5 w-[94vw] sm:w-[460px] h-[600px] max-h-[85vh] bg-white rounded-lg border border-[#E2E8F0] shadow-xl flex flex-col overflow-hidden animate-in fade-in duration-200">
+        <div className="fixed bottom-20 right-3 z-[70] sm:right-5 lg:bottom-5 w-[94vw] sm:w-[460px] h-[600px] max-h-[85vh] bg-white rounded-lg border border-[#E2E8F0] shadow-xl flex flex-col overflow-hidden animate-in fade-in duration-200">
           {/* Header */}
           <div className="bg-[#0099E5] text-white p-3 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
