@@ -92,7 +92,7 @@ export function Navbar() {
   const publicLinks = [
     { href: "/", label: "Beranda", icon: Home },
     { href: "/catalog", label: "Katalog", icon: Building2 },
-    { href: "/catalog", label: "Siteplan", icon: MapPin },
+    { href: "/listing/parahyangan-estate-sindanggalih/siteplan", label: "Siteplan", icon: MapPin },
     { href: "/#tentang-kami", label: "Tentang Kami", icon: ShieldCheck },
     { href: "/bantuan", label: "Bantuan", icon: HelpCircle },
   ];
@@ -114,7 +114,7 @@ export function Navbar() {
         { href: "/developer", label: "Dashboard", icon: LayoutDashboard },
         { href: "/developer/proyek", label: "Manajemen Proyek", icon: Building2 },
         { href: "/properties", label: "Properti / Listing", icon: Home },
-        { href: "/catalog", label: "Siteplan", icon: MapPin },
+        { href: "/listing/parahyangan-estate-sindanggalih/siteplan", label: "Siteplan", icon: MapPin },
         { href: "/developer/penjualan", label: "Booking & Penjualan", icon: Clock },
         { href: "/developer/laporan", label: "Laporan Penjualan", icon: FileText },
       ]
