@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { getProjectById } from "@/lib/developer-projects";
+import { parahyanganUnits, PARAHYANGAN_ID } from "@/lib/parahyangan-seed";
 
 // Unit/kavling individual per proyek (siteplan tanpa drawing):
 // developer upload foto siteplan + daftar kode unit; status berubah
@@ -42,7 +43,11 @@ export function checkFileUrl(v: unknown, label: string, errors: Record<string, s
 }
 
 const g = globalThis as typeof globalThis & { __roomakitaUnits?: StoredUnit[] };
-const memory = () => (g.__roomakitaUnits ??= []);
+const memory = () => {
+  const store = (g.__roomakitaUnits ??= []);
+  if (!store.some((u) => u.projectId === PARAHYANGAN_ID)) store.push(...parahyanganUnits());
+  return store;
+};
 const hasDb = () => Boolean(process.env.DATABASE_URL?.trim());
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

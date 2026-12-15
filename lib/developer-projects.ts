@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { parahyanganProject, PARAHYANGAN_ID } from "@/lib/parahyangan-seed";
 
 // Persistence proyek developer:
 // - DATABASE_URL terisi  -> Prisma/PostgreSQL (model HousingProject + UnitType).
@@ -118,7 +119,11 @@ export function validateProjectInput(body: Body):
 
 // --- store ---
 const g = globalThis as typeof globalThis & { __roomakitaProjects?: StoredProject[] };
-const memory = () => (g.__roomakitaProjects ??= []);
+const memory = () => {
+  const store = (g.__roomakitaProjects ??= []);
+  if (!store.some((p) => p.id === PARAHYANGAN_ID)) store.push(parahyanganProject());
+  return store;
+};
 const hasDb = () => Boolean(process.env.DATABASE_URL?.trim());
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

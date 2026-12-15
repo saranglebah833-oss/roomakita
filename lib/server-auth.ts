@@ -64,6 +64,14 @@ function getInitialSeedUsers(): ServerUserRecord[] {
       developerCompany: "PT Denisa",
     },
     {
+      salokaId: "parahyangan_estate",
+      fullName: "Parahyangan Estate Sindanggalih",
+      role: "DEVELOPER",
+      email: "parahyangan@roomakita.com",
+      passwordHash: hashPassword(process.env.PARAHYANGAN_DEV_PASSWORD || defaultSeedPass),
+      developerCompany: "PT Eco Property Indonesia",
+    },
+    {
       salokaId: "admin_demo",
       fullName: "Hendra Wijaya (Admin)",
       role: "ADMIN",

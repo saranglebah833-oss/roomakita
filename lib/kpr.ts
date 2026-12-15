@@ -17,7 +17,7 @@ export interface StoredKpr {
   id: string; memberId: string; memberName: string; memberEmail: string;
   projectId: string; projectName: string; unitId: string; unitCode: string;
   unitTypeName: string; bankId: string | null; bankName: string | null;
-  status: string; reviewNote: string | null;
+  status: string; reviewNote: string | null; sp3kUrl: string | null;
   documents: { docType: string; fileUrl: string }[];
   createdAt: string; updatedAt: string;
 }
@@ -71,11 +71,13 @@ async function saveKpr(app: StoredKpr): Promise<StoredKpr> {
   const { documents, ...rest } = app;
   const row = await prisma.kprApplication.update({
     where: { id: app.id },
+    // sp3kUrl: kolom baru, client Prisma lokal bisa belum ter-generate ulang.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     data: {
       status: rest.status, bankId: rest.bankId, bankName: rest.bankName,
-      reviewNote: rest.reviewNote,
+      reviewNote: rest.reviewNote, sp3kUrl: rest.sp3kUrl,
       documents: { deleteMany: {}, create: documents },
-    },
+    } as any,
     include: { documents: true },
   });
   return serialize(row);
@@ -100,7 +102,7 @@ export async function bookUnit(
     memberId: member.id, memberName: member.name, memberEmail: member.email,
     projectId: project.id, projectName: project.name, unitId, unitCode: unit.code,
     unitTypeName: unit.unitTypeName, bankId: null, bankName: null,
-    status: "BOOKING", reviewNote: null, documents: [] as { docType: string; fileUrl: string }[],
+    status: "BOOKING", reviewNote: null, sp3kUrl: null, documents: [] as { docType: string; fileUrl: string }[],
   };
   if (!hasDb()) {
     const app: StoredKpr = { ...base, id: crypto.randomUUID(), createdAt: nowIso(), updatedAt: nowIso() };
@@ -167,9 +169,18 @@ export async function reviewKpr(
   const app = await getKpr(str(body.id));
   if (!app || app.bankId !== bankId)
     return { ok: false, status: 404, errors: { id: "Pengajuan tidak ditemukan untuk bank Anda." } };
+  const action = str(body.action).toUpperCase();
+  if (action === "UPLOAD_SP3K") {
+    if (app.status !== "DISETUJUI")
+      return { ok: false, status: 409, errors: { id: "SP3K hanya bisa diunggah untuk pengajuan yang disetujui." } };
+    const errors: Record<string, string> = {};
+    const sp3kUrl = checkFileUrl(body.sp3kUrl, "sp3kUrl", errors);
+    if (!sp3kUrl) return { ok: false, status: 400, errors: errors.sp3kUrl ? errors : { sp3kUrl: "File SP3K wajib diunggah." } };
+    app.sp3kUrl = sp3kUrl;
+    return { ok: true, data: await saveKpr(app) };
+  }
   if (app.status !== "MENUNGGU_BANK")
     return { ok: false, status: 409, errors: { id: "Pengajuan ini sudah diproses." } };
-  const action = str(body.action).toUpperCase();
   const note = str(body.reviewNote);
   if (!["APPROVE", "REJECT"].includes(action))
     return { ok: false, status: 400, errors: { action: "Pilih Approve atau Reject." } };
