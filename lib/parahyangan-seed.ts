@@ -21,9 +21,12 @@ export const parahyanganProject = (): StoredProject => ({
   description: "Perumahan smart home eco living di Sindanggalih, Tasikmalaya — one gate system, CCTV, smart doorlock, dekat UNSIL (sekitar 5 menit). Tipe Tectona, Agathis, dan Aruna mezzanine.",
   facilities: ["Masjid 100 m²", "One Gate System", "CCTV", "Smart Doorlock"],
   developmentStatus: "Dalam Pembangunan", certificateType: "SHM", imbPbg: null,
-  coverImage: null, galleryImages: [], siteplanImage: null, bookingFee: 500000,
+  coverImage: "/parahyangan/cover-tectona.jpg",
+  galleryImages: ["/parahyangan/cover-tectona.jpg", "/parahyangan/fasad-aruna.jpg",
+    "/parahyangan/brosur-tectona.jpg", "/parahyangan/brosur-aruna.jpg"],
+  siteplanImage: "/parahyangan/siteplan.jpg", bookingFee: 500000,
   paymentSchemes: ["KPR", "CASH"],
-  promo: "DP mulai Rp5 juta sampai terima kunci, gratis biaya akad",
+  promo: null,
   isVerified: true, createdAt: NOW, updatedAt: NOW,
   unitTypes: [
     type("parahyangan-tectona", "Tectona 75/84", 995000000, 84, 75, 3, 2, 2, 11, 8),
@@ -54,6 +57,10 @@ export const parahyanganUnits = (): StoredUnit[] => RAW.split(",").map((row) => 
     id: `parahyangan-unit-${code.toLowerCase()}`, projectId: PARAHYANGAN_ID,
     unitTypeId, unitTypeName, code, status, priceOverride: null,
     description: `Status data developer: ${pdfStatus}. Luas tanah total ${lt} m².${code === "A7" ? " Rumah contoh lama (R. C. LAMA)." : ""}`,
-    denahImages: [], photoImages: [], createdAt: NOW, updatedAt: NOW,
+    denahImages: t === "T" ? ["/parahyangan/denah-tectona-1.jpg", "/parahyangan/denah-tectona-2.jpg"]
+      : t === "R" ? ["/parahyangan/denah-aruna.jpg"] : [],
+    photoImages: t === "T" ? ["/parahyangan/cover-tectona.jpg"]
+      : t === "R" ? ["/parahyangan/fasad-aruna.jpg"] : [],
+    createdAt: NOW, updatedAt: NOW,
   };
 });
