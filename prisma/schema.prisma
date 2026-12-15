@@ -317,6 +317,7 @@ model KprApplication {
   bankName    String?
   status      String        @default("BOOKING") // BOOKING / MENUNGGU_BANK / DISETUJUI / DITOLAK
   reviewNote  String?
+  sp3kUrl     String? // surat persetujuan kredit dari bank
   reviewedBy  String?
   documents   KprDocument[]
   createdAt   DateTime      @default(now())
