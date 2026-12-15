@@ -6,6 +6,7 @@ import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
 import { BoosterBanner } from "@/components/public/BoosterBanner";
 import { formatRupiah } from "@/lib/format";
+import { INITIAL_PROPERTIES } from "@/lib/data";
 import { MapPin } from "lucide-react";
 import { ShieldCheck, Search, Map, Landmark, Sparkles, Headphones } from "lucide-react";
 
@@ -20,6 +21,10 @@ export default function LandingPage() {
       .catch(() => setProjects([]));
   }, []);
   const heroProperty = projects[0];
+  const featured = [...projects, ...INITIAL_PROPERTIES.map((d) => ({
+    id: d.id, name: d.title, developerCompany: d.developer, address: d.location,
+    city: d.city, coverImage: d.imageUrl, unitTypes: [{ price: d.price }],
+  }))];
 
   return (
     <div
@@ -144,14 +149,14 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        {projects.length === 0 ? (
+        {featured.length === 0 ? (
           <div className="rk-card p-10 text-center">
             <h3 className="text-base font-extrabold text-[#0F172A]">Belum Ada Perumahan Terverifikasi</h3>
             <p className="text-xs text-[#64748B] mt-1">Perumahan yang sudah terverifikasi akan tampil di sini.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {projects.slice(0, 3).map((proj) => (
+            {featured.slice(0, 6).map((proj) => (
               <Link key={proj.id} href={`/listing/${proj.id}`} className="rk-card overflow-hidden hover:border-[#0091DA] transition-colors block">
                 {proj.coverImage ? (
                   <img src={proj.coverImage} alt={proj.name} className="h-44 w-full object-cover" />
