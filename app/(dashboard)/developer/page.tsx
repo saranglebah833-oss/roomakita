@@ -6,6 +6,7 @@ import { AuthGuard } from "@/components/shared/AuthGuard";
 import { getAuthSession, type AuthSession } from "@/lib/auth";
 import type { ApiProject } from "@/components/developer/ProjectForm";
 import { formatRupiah } from "@/lib/format";
+import { INITIAL_PROPERTIES } from "@/lib/data";
 import { ArrowRight, Building2, CheckCircle2, Home, MapPin, TrendingUp } from "lucide-react";
 
 export default function DeveloperDashboardPage() {
@@ -123,6 +124,20 @@ export default function DeveloperDashboardPage() {
             </div>
           )}
         </section>
+        <section className="rk-card p-5 space-y-3">
+          <h2 className="text-base font-extrabold text-[#0F172A] pb-3 border-b border-[#E2E8F0]">Proyek Contoh</h2>
+          {INITIAL_PROPERTIES.slice(0, 3).map((d) => (
+            <div key={d.id} className="p-4 rounded-2xl border border-[#DCEBF7] bg-white flex items-center gap-4">
+              <img src={d.imageUrl} alt={d.title} className="w-24 h-16 rounded-xl object-cover border border-[#DCEBF7] shrink-0" />
+              <div className="min-w-0">
+                <h3 className="text-sm font-extrabold text-[#0F172A] truncate">{d.title} <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">CONTOH</span></h3>
+                <p className="text-xs text-[#64748B]">{d.developer} &bull; {d.location}, {d.city}</p>
+                <p className="text-xs font-bold text-[#0091DA] num-tabular">Mulai {formatRupiah(d.price)}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+
       </div>
     </AuthGuard>
   );
