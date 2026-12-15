@@ -6,6 +6,7 @@ import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
 import { useFavoriteModal } from "@/components/shared/FavoriteModalContext";
 import { formatRupiah } from "@/lib/format";
+import { INITIAL_PROPERTIES } from "@/lib/data";
 import { Search, Heart, MapPin, ArrowRight } from "lucide-react";
 
 type PriceRange = "ALL" | "UNDER_300" | "300_500" | "500_1M" | "OVER_1M";
@@ -56,7 +57,7 @@ export default function CatalogPage() {
     setAreaRange("ALL");
   };
 
-  const filteredProperties = apiProperties.filter((p) => {
+  const filteredProperties = [...apiProperties, ...INITIAL_PROPERTIES].filter((p) => {
     const q = searchTerm.trim().toLowerCase();
     const matchesSearch =
       !q ||
