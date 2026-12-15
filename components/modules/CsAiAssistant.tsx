@@ -160,7 +160,7 @@ export function CsAiAssistant() {
 
   return (
     <>
-      <div className="fixed bottom-5 right-5 z-50">
+      <div className="fixed bottom-24 right-5 z-50 lg:bottom-5">
         {!isOpen && (
           <button
             onClick={() => setIsOpen(true)}
@@ -176,7 +176,7 @@ export function CsAiAssistant() {
       </div>
 
       {isOpen && (
-        <div className="fixed bottom-5 right-5 z-50 w-[94vw] sm:w-[460px] h-[600px] max-h-[85vh] bg-white rounded-lg border border-[#E2E8F0] shadow-xl flex flex-col overflow-hidden animate-in fade-in duration-200">
+        <div className="fixed bottom-24 right-5 z-50 lg:bottom-5 w-[94vw] sm:w-[460px] h-[600px] max-h-[85vh] bg-white rounded-lg border border-[#E2E8F0] shadow-xl flex flex-col overflow-hidden animate-in fade-in duration-200">
           {/* Header */}
           <div className="bg-[#0099E5] text-white p-3 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
