@@ -11,21 +11,23 @@ const NOW = "2026-12-15T00:00:00.000Z";
 const type = (id: string, name: string, price: number, landArea: number, buildingArea: number,
   bedrooms: number, bathrooms: number, floors: number, totalStock: number, availableStock: number) =>
   ({ id, name, price, landArea, buildingArea, bedrooms, bathrooms, carport: 1, floors,
-     electricityVa: null, waterSource: null, totalStock, availableStock });
+     electricityVa: 2200, waterSource: "Air bersih 24 jam", totalStock, availableStock });
 
 export const parahyanganProject = (): StoredProject => ({
   id: PARAHYANGAN_ID, name: "Parahyangan Estate Sindanggalih",
   developerCompany: "PT Eco Property Indonesia", createdBy: "parahyangan_estate",
   address: "Jl. Noenoeng Tisnasaputra, Kahuripan, Kec. Tawang",
-  city: "Kota Tasikmalaya", province: "Jawa Barat", latitude: null, longitude: null,
-  description: "Perumahan smart home eco living di Sindanggalih, Tasikmalaya — one gate system, CCTV, smart doorlock, dekat UNSIL (sekitar 5 menit). Tipe Tectona, Agathis, dan Aruna mezzanine.",
-  facilities: ["Masjid 100 m²", "One Gate System", "CCTV", "Smart Doorlock"],
-  developmentStatus: "Dalam Pembangunan", certificateType: "SHM", imbPbg: null,
+  city: "Kota Tasikmalaya", province: "Jawa Barat", latitude: -7.3274, longitude: 108.2207,
+  description: "Parahyangan Estate Sindanggalih adalah perumahan smart home eco living di Kahuripan, Tawang, Kota Tasikmalaya. Kawasan one gate system dengan CCTV dan smart doorlock di setiap unit, air bersih 24 jam, dan masjid kawasan 100 m². Lokasi strategis dekat UNSIL (sekitar 5 menit), SMKN 2 Tasikmalaya, Universitas Muhammadiyah Tasikmalaya, Al-Azhar, dan Asia Plaza. Tiga pilihan tipe: Tectona 75/84 dua lantai dengan solar panel hybrid, Agathis 50/66, dan Aruna 42/60 mezzanine. Total 93 unit Blok A–E, status unit transparan di siteplan.",
+  facilities: ["Masjid 100 m²", "One Gate System", "CCTV", "Smart Doorlock", "Air Bersih 24 Jam", "Solar Panel Hybrid (Tectona)", "Dekat UNSIL", "Dekat Asia Plaza"],
+  developmentStatus: "Dalam Pembangunan", certificateType: "SHM", imbPbg: "PBG terbit",
   coverImage: "/parahyangan/cover-tectona.jpg",
   galleryImages: ["/parahyangan/cover-tectona.jpg", "/parahyangan/fasad-aruna.jpg",
+    "/parahyangan/siteplan.jpg", "/parahyangan/denah-tectona-1.jpg",
+    "/parahyangan/denah-tectona-2.jpg", "/parahyangan/denah-aruna.jpg",
     "/parahyangan/brosur-tectona.jpg", "/parahyangan/brosur-aruna.jpg"],
   siteplanImage: "/parahyangan/siteplan.jpg", bookingFee: 500000,
-  paymentSchemes: ["KPR", "CASH"],
+  paymentSchemes: ["KPR", "CASH", "CASH_BERTAHAP"],
   promo: null,
   isVerified: true, createdAt: NOW, updatedAt: NOW,
   unitTypes: [
@@ -58,9 +60,10 @@ export const parahyanganUnits = (): StoredUnit[] => RAW.split(",").map((row) => 
     unitTypeId, unitTypeName, code, status, priceOverride: null,
     description: `Status data developer: ${pdfStatus}. Luas tanah total ${lt} m².${code === "A7" ? " Rumah contoh lama (R. C. LAMA)." : ""}`,
     denahImages: t === "T" ? ["/parahyangan/denah-tectona-1.jpg", "/parahyangan/denah-tectona-2.jpg"]
-      : t === "R" ? ["/parahyangan/denah-aruna.jpg"] : [],
-    photoImages: t === "T" ? ["/parahyangan/cover-tectona.jpg"]
-      : t === "R" ? ["/parahyangan/fasad-aruna.jpg"] : [],
+      : t === "R" ? ["/parahyangan/denah-aruna.jpg"] : ["/parahyangan/brosur-aruna.jpg"],
+    photoImages: t === "T" ? ["/parahyangan/cover-tectona.jpg", "/parahyangan/brosur-tectona.jpg"]
+      : t === "R" ? ["/parahyangan/fasad-aruna.jpg", "/parahyangan/brosur-aruna.jpg"]
+      : ["/parahyangan/fasad-aruna.jpg", "/parahyangan/cover-tectona.jpg"],
     createdAt: NOW, updatedAt: NOW,
   };
 });

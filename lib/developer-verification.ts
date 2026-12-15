@@ -79,8 +79,44 @@ const g = globalThis as typeof globalThis & {
   __roomakitaVerifications?: StoredVerification[];
   __roomakitaInspections?: StoredInspection[];
 };
-const memVerifs = () => (g.__roomakitaVerifications ??= []);
-const memInsps = () => (g.__roomakitaInspections ??= []);
+// Seed pitching Parahyangan (keputusan pemilik): 13 dokumen DISETUJUI +
+// inspeksi hijau, supaya dashboard developer/admin/detail publik penuh.
+const SEED_DOC_NUM: Record<string, string> = {
+  KKPR: "KKPR-3206-2025-0147", PERSETUJUAN_LINGKUNGAN: "SPPL-3206-2025-0892",
+  SITE_PLAN: "SP-3206-2025-0031", PEMATANGAN_TANAH: "PT-3206-2025-0218",
+  PBG: "PBG-3206-2025-1104", SLF: "SLF-3206-2026-0076",
+  PSU: "PSU-3206-2025-0455", SERTIFIKAT_TANAH: "SHM-3206-2024-11873",
+  NIB: "NIB-9120004782156", IZIN_AIR: "IPA-3206-2025-0339",
+  KTA: "KTA-REI-2025-6641", SK_KEMENKUM: "AHU-0048217.AH.01.01-2024",
+  NPWP: "NPWP-96.418.275.4-425.000",
+};
+const seedVerif = (): StoredVerification => {
+  const documents: StoredDoc[] = DOC_TYPES.map((docType) => ({
+    id: `parahyangan-doc-${docType.toLowerCase()}`, docType,
+    documentNumber: SEED_DOC_NUM[docType] ?? null,
+    issuedAt: "2025-06-16T00:00:00.000Z", expiresAt: "2030-06-16T00:00:00.000Z",
+    fileUrl: docType === "SITE_PLAN" ? "/parahyangan/siteplan.jpg" : "/parahyangan/brosur-tectona.jpg",
+    status: "DISETUJUI", reviewNote: "Dokumen lengkap dan sesuai.",
+    reviewedBy: "admin_demo", reviewedAt: "2026-12-15T00:00:00.000Z",
+    updatedAt: "2026-12-15T00:00:00.000Z",
+  }));
+  return { id: "parahyangan-verification", developerCompany: "PT Eco Property Indonesia",
+    createdBy: "parahyangan_estate", status: "LOLOS", documents,
+    progress: docProgress(documents),
+    createdAt: "2026-12-15T00:00:00.000Z", updatedAt: "2026-12-15T00:00:00.000Z" };
+};
+const seedInsp = (): StoredInspection => {
+  const scores = { dindingStruktur: 92, atapPlafon: 90, instalasiListrik: 94,
+    instalasiAir: 91, pintuJendela: 89, drainase: 90 };
+  const totalScore = inspectionTotal(scores);
+  return { id: "parahyangan-inspection", projectId: "parahyangan-estate-sindanggalih",
+    projectName: "Parahyangan Estate Sindanggalih", developerCompany: "PT Eco Property Indonesia",
+    inspector: "admin_demo", ...scores, totalScore, band: inspectionBand(totalScore),
+    notes: "Kondisi rumah contoh dan unit terpilih sangat baik: struktur kokoh, atap dan plafon rapi, instalasi listrik dan air berfungsi normal, pintu-jendela presisi, drainase kawasan lancar. Layak huni dan layak dipasarkan.",
+    inspectedAt: "2026-12-14T00:00:00.000Z", createdAt: "2026-12-14T00:00:00.000Z" };
+};
+const memVerifs = () => (g.__roomakitaVerifications ??= [seedVerif()]);
+const memInsps = () => (g.__roomakitaInspections ??= [seedInsp()]);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function serializeVerif(v: any): StoredVerification {
