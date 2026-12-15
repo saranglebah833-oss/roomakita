@@ -27,7 +27,7 @@ export function MobileBottomNav() {
     { href: "/", label: "Beranda", icon: Home, match: (p: string) => p === "/" },
     { href: "/catalog", label: "Katalog", icon: Building2, match: (p: string) => p.startsWith("/catalog") },
     {
-      href: "/listing/prop-royal-garden/siteplan",
+      href: "/catalog",
       label: "Siteplan",
       icon: MapPin,
       match: (p: string) => p.includes("/siteplan"),

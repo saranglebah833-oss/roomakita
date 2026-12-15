@@ -53,7 +53,7 @@ export function Footer() {
               Katalog
             </Link>
             <Link
-              href="/listing/prop-royal-garden/siteplan"
+              href="/catalog"
               className="hover:text-[#F5B731] transition-colors"
             >
               Siteplan
