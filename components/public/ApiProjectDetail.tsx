@@ -70,7 +70,7 @@ export function ApiProjectDetail({ projectId }: { projectId: string }) {
   if (state === "error" || !project)
     return <p className="rk-card p-6 text-xs text-red-600">{error || "Gagal memuat detail proyek."}</p>;
 
-  const gallery = [project.coverImage, ...project.galleryImages].filter(Boolean) as string[];
+  const gallery = [...new Set([project.coverImage, ...project.galleryImages].filter(Boolean))] as string[];
   const minPrice = project.unitTypes.length ? Math.min(...project.unitTypes.map((t) => t.price)) : null;
 
   return (
