@@ -10,7 +10,7 @@ import { INITIAL_PROPERTIES } from "@/lib/data";
 import { MapPin } from "lucide-react";
 import { ShieldCheck, Search, Map, Landmark, Sparkles, Headphones } from "lucide-react";
 
-interface PublicProject { id: string; name: string; developerCompany: string; address: string; city: string; coverImage: string | null; unitTypes: { price: number }[] }
+interface PublicProject { id: string; name: string; developerCompany: string; address: string; city: string; coverImage: string | null; unitTypes: { price: number; totalStock?: number; availableStock?: number }[] }
 
 export default function LandingPage() {
   const [projects, setProjects] = useState<PublicProject[]>([]);
@@ -21,9 +21,9 @@ export default function LandingPage() {
       .catch(() => setProjects([]));
   }, []);
   const heroProperty = projects[0];
-  const featured = [...projects, ...INITIAL_PROPERTIES.map((d) => ({
+  const featured: PublicProject[] = [...projects, ...INITIAL_PROPERTIES.map((d) => ({
     id: d.id, name: d.title, developerCompany: d.developer, address: d.location,
-    city: d.city, coverImage: d.imageUrl, unitTypes: [{ price: d.price }],
+    city: d.city ?? "", coverImage: d.imageUrl, unitTypes: [{ price: d.price }],
   }))];
 
   return (
@@ -172,6 +172,11 @@ export default function LandingPage() {
                     <MapPin className="w-3.5 h-3.5 text-[#0091DA] shrink-0" />
                     <span className="truncate">{proj.address}, {proj.city}</span>
                   </p>
+                  {proj.unitTypes.some((u) => u.totalStock) && (
+                    <p className="text-xs font-bold text-emerald-600">
+                      {proj.unitTypes.reduce((a, u) => a + (u.availableStock ?? 0), 0)} tersedia dari {proj.unitTypes.reduce((a, u) => a + (u.totalStock ?? 0), 0)} unit
+                    </p>
+                  )}
                 </div>
               </Link>
             ))}
