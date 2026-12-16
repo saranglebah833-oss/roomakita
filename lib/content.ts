@@ -34,7 +34,7 @@ const memBanners = () => (g.__rkBanners ??= [{
   id: "parahyangan-banner", projectId: "parahyangan-estate-sindanggalih",
   projectName: "Parahyangan Estate Sindanggalih", developerCompany: "PT Eco Property Indonesia",
   headline: "Parahyangan Estate Sindanggalih — Tasikmalaya",
-  imageUrl: "/parahyangan/brosur-tectona.jpg", ctaLabel: "Lihat Perumahan",
+  imageUrl: "/parahyangan/cover-tectona.jpg", ctaLabel: "Lihat Perumahan",
   startDate: "2026-12-01T00:00:00.000Z", endDate: "2027-12-31T00:00:00.000Z",
   status: "DISETUJUI", reviewNote: null,
   createdAt: "2026-12-16T00:00:00.000Z", updatedAt: "2026-12-16T00:00:00.000Z",

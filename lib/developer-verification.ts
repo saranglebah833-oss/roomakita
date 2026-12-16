@@ -95,7 +95,7 @@ const seedVerif = (): StoredVerification => {
     id: `parahyangan-doc-${docType.toLowerCase()}`, docType,
     documentNumber: SEED_DOC_NUM[docType] ?? null,
     issuedAt: "2025-06-16T00:00:00.000Z", expiresAt: "2030-06-16T00:00:00.000Z",
-    fileUrl: docType === "SITE_PLAN" ? "/parahyangan/siteplan.jpg" : "/parahyangan/brosur-tectona.jpg",
+    fileUrl: docType === "SITE_PLAN" ? "/parahyangan/siteplan.jpg" : "/parahyangan/cover-tectona.jpg",
     status: "DISETUJUI", reviewNote: "Dokumen lengkap dan sesuai.",
     reviewedBy: "admin_demo", reviewedAt: "2026-12-15T00:00:00.000Z",
     updatedAt: "2026-12-15T00:00:00.000Z",

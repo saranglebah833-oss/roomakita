@@ -22,10 +22,10 @@ export const parahyanganProject = (): StoredProject => ({
   facilities: ["Masjid 100 m²", "One Gate System", "CCTV", "Smart Doorlock", "Air Bersih 24 Jam", "Solar Panel Hybrid (Tectona)", "Dekat UNSIL", "Dekat Asia Plaza"],
   developmentStatus: "Dalam Pembangunan", certificateType: "SHM", imbPbg: "PBG terbit",
   coverImage: "/parahyangan/cover-tectona.jpg",
-  galleryImages: ["/parahyangan/cover-tectona.jpg", "/parahyangan/fasad-aruna.jpg",
-    "/parahyangan/siteplan.jpg", "/parahyangan/denah-tectona-1.jpg",
-    "/parahyangan/denah-tectona-2.jpg", "/parahyangan/denah-aruna.jpg",
-    "/parahyangan/brosur-tectona.jpg", "/parahyangan/brosur-aruna.jpg"],
+  // Galeri tanpa cover (sudah jadi hero), tanpa siteplan (halaman siteplan saja),
+  // tanpa brosur berteks promo — semua foto unik.
+  galleryImages: ["/parahyangan/fasad-aruna.jpg", "/parahyangan/denah-tectona-1.jpg",
+    "/parahyangan/denah-tectona-2.jpg", "/parahyangan/denah-aruna.jpg"],
   siteplanImage: "/parahyangan/siteplan.jpg", bookingFee: 500000,
   paymentSchemes: ["KPR", "CASH", "CASH_BERTAHAP"],
   promo: null,
@@ -60,9 +60,9 @@ export const parahyanganUnits = (): StoredUnit[] => RAW.split(",").map((row) => 
     unitTypeId, unitTypeName, code, status, priceOverride: null,
     description: `Status data developer: ${pdfStatus}. Luas tanah total ${lt} m².${code === "A7" ? " Rumah contoh lama (R. C. LAMA)." : ""}`,
     denahImages: t === "T" ? ["/parahyangan/denah-tectona-1.jpg", "/parahyangan/denah-tectona-2.jpg"]
-      : t === "R" ? ["/parahyangan/denah-aruna.jpg"] : ["/parahyangan/brosur-aruna.jpg"],
-    photoImages: t === "T" ? ["/parahyangan/cover-tectona.jpg", "/parahyangan/brosur-tectona.jpg"]
-      : t === "R" ? ["/parahyangan/fasad-aruna.jpg", "/parahyangan/brosur-aruna.jpg"]
+      : t === "R" ? ["/parahyangan/denah-aruna.jpg"] : [],
+    photoImages: t === "T" ? ["/parahyangan/cover-tectona.jpg", "/parahyangan/fasad-aruna.jpg"]
+      : t === "R" ? ["/parahyangan/fasad-aruna.jpg", "/parahyangan/cover-tectona.jpg"]
       : ["/parahyangan/fasad-aruna.jpg", "/parahyangan/cover-tectona.jpg"],
     createdAt: NOW, updatedAt: NOW,
   };
