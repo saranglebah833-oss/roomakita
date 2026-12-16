@@ -38,6 +38,8 @@ export default function CatalogPage() {
           bedrooms: t.bedrooms ?? 0, bathrooms: t.bathrooms ?? 0,
           buildingArea: t.buildingArea ?? 0, landArea: t.landArea ?? 0,
           imageUrl: p.coverImage || "/images/logo-roomakita.webp", features: p.facilities ?? [],
+          availableUnits: (p.unitTypes ?? []).reduce((a: number, u: any) => a + (u.availableStock ?? 0), 0),
+          totalUnits: (p.unitTypes ?? []).reduce((a: number, u: any) => a + (u.totalStock ?? 0), 0),
         };
       })))
       .catch(() => setApiProperties([]));
@@ -328,6 +330,9 @@ export default function CatalogPage() {
                             <MapPin className="w-3.5 h-3.5 text-[#0091DA] shrink-0" />
                             <span className="truncate">{prop.city || prop.location}</span>
                           </p>
+                          {prop.totalUnits > 0 && (
+                            <p className="text-xs font-bold text-emerald-600 mt-0.5">{prop.availableUnits} tersedia dari {prop.totalUnits} unit</p>
+                          )}
                         </div>
                       </div>
 
