@@ -8,7 +8,7 @@ import { Home, ImagePlus, Loader2, Map as MapIcon, Plus, X } from "lucide-react"
 
 interface UnitType { id: string; name: string; price: number; landArea: number; buildingArea: number; bedrooms: number; bathrooms: number; totalStock: number; availableStock: number }
 interface Project { id: string; name: string; developerCompany: string; isVerified: boolean; siteplanImage: string | null; unitTypes: UnitType[] }
-type UnitStatus = "TERSEDIA" | "TERBOOKING" | "PROSES_BANK" | "TERJUAL";
+type UnitStatus = "TERSEDIA" | "TERBOOKING" | "PROSES_BANK" | "SP3K" | "AKAD" | "TERJUAL" | "RUMAH_CONTOH";
 interface Unit { id: string; projectId: string; unitTypeId: string; unitTypeName: string; code: string; status: UnitStatus; priceOverride: number | null; description: string | null; denahImages: string[]; photoImages: string[] }
 
 const inputCls = "w-full px-3 py-2 text-xs bg-[#F4F9FE] border border-[#DCEBF7] rounded-xl text-[#0F172A] focus:outline-none focus:border-[#0091DA]";
@@ -16,9 +16,12 @@ const labelCls = "block text-[11px] font-bold text-[#475569] mb-1";
 const MAX_FILE = 2 * 1024 * 1024;
 const STATUS: Record<UnitStatus, [string, string]> = {
   TERSEDIA: ["Tersedia", "bg-emerald-50 text-[#16A34A] border-emerald-200"],
-  TERBOOKING: ["Terbooking", "bg-amber-50 text-amber-700 border-amber-200"],
-  PROSES_BANK: ["Proses Bank", "bg-[#E6F5FC] text-[#0091DA] border-[#DCEBF7]"],
+  TERBOOKING: ["Booking", "bg-amber-50 text-amber-700 border-amber-200"],
+  SP3K: ["SP3K", "bg-[#E6F5FC] text-[#0091DA] border-[#DCEBF7]"],
+  AKAD: ["Akad", "bg-violet-50 text-violet-700 border-violet-200"],
   TERJUAL: ["Terjual", "bg-red-50 text-red-700 border-red-200"],
+  RUMAH_CONTOH: ["Rumah Contoh", "bg-rose-50 text-rose-700 border-rose-200"],
+  PROSES_BANK: ["Proses Bank", "bg-[#E6F5FC] text-[#0091DA] border-[#DCEBF7]"],
 };
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, { headers: { "Content-Type": "application/json" }, ...init });
