@@ -47,8 +47,8 @@ const RAW =
 const TYPES = { T: ["parahyangan-tectona", "Tectona 75/84"], G: ["parahyangan-agathis", "Agathis 50/66"],
   R: ["parahyangan-aruna", "Aruna 42/60 Mezzanine"] } as const;
 const STATUS: Record<string, [UnitStatus, string]> = {
-  S: ["TERSEDIA", "TERSEDIA"], B: ["TERBOOKING", "BOOKING"], P: ["TERJUAL", "SP3K"],
-  A: ["TERJUAL", "AKAD"], J: ["TERJUAL", "TERJUAL"], C: ["TERJUAL", "RUMAH CONTOH"],
+  S: ["TERSEDIA", "TERSEDIA"], B: ["TERBOOKING", "BOOKING"], P: ["SP3K", "SP3K"],
+  A: ["AKAD", "AKAD"], J: ["TERJUAL", "TERJUAL"], C: ["RUMAH_CONTOH", "RUMAH CONTOH"],
 };
 
 export const parahyanganUnits = (): StoredUnit[] => RAW.split(",").map((row) => {

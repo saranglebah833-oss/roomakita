@@ -7,7 +7,7 @@ import { parahyanganUnits, PARAHYANGAN_ID } from "@/lib/parahyangan-seed";
 // by system saat booking/KPR, bukan diubah manual developer.
 // Persistence dual: DATABASE_URL -> Prisma, kosong -> in-memory global.
 
-export type UnitStatus = "TERSEDIA" | "TERBOOKING" | "PROSES_BANK" | "TERJUAL";
+export type UnitStatus = "TERSEDIA" | "TERBOOKING" | "PROSES_BANK" | "SP3K" | "AKAD" | "TERJUAL" | "RUMAH_CONTOH";
 
 export interface StoredUnit {
   id: string; projectId: string; unitTypeId: string; unitTypeName: string;
