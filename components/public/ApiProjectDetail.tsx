@@ -26,11 +26,14 @@ interface Project {
 const UNIT_STATUS: Record<string, string> = {
   TERSEDIA: "bg-emerald-50 text-[#16A34A] border-emerald-200",
   TERBOOKING: "bg-amber-50 text-amber-700 border-amber-200",
-  PROSES_BANK: "bg-sky-50 text-[#0091DA] border-sky-200",
+  SP3K: "bg-sky-50 text-[#0091DA] border-sky-200",
+  AKAD: "bg-violet-50 text-violet-700 border-violet-200",
   TERJUAL: "bg-slate-100 text-[#64748B] border-slate-200",
+  RUMAH_CONTOH: "bg-rose-50 text-rose-700 border-rose-200",
+  PROSES_BANK: "bg-sky-50 text-[#0091DA] border-sky-200",
 };
 const UNIT_LABEL: Record<string, string> = {
-  TERSEDIA: "Tersedia", TERBOOKING: "Terbooking", PROSES_BANK: "Proses Bank", TERJUAL: "Terjual",
+  TERSEDIA: "Tersedia", TERBOOKING: "Booking", SP3K: "SP3K", AKAD: "Akad", TERJUAL: "Terjual", RUMAH_CONTOH: "Rumah Contoh", PROSES_BANK: "Proses Bank",
 };
 
 function youtubeEmbed(url: string): string | null {

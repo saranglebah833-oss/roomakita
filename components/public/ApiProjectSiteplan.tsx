@@ -19,9 +19,12 @@ interface Project {
 
 const STATUS: Record<string, { label: string; cls: string; dot: string }> = {
   TERSEDIA: { label: "Tersedia", cls: "bg-emerald-50 text-[#16A34A] border-emerald-200", dot: "bg-[#16A34A]" },
-  TERBOOKING: { label: "Terbooking", cls: "bg-amber-50 text-amber-700 border-amber-200", dot: "bg-amber-500" },
-  PROSES_BANK: { label: "Proses Bank", cls: "bg-sky-50 text-[#0091DA] border-sky-200", dot: "bg-[#0091DA]" },
+  TERBOOKING: { label: "Booking", cls: "bg-amber-50 text-amber-700 border-amber-200", dot: "bg-amber-500" },
+  SP3K: { label: "SP3K", cls: "bg-sky-50 text-[#0091DA] border-sky-200", dot: "bg-[#0091DA]" },
+  AKAD: { label: "Akad", cls: "bg-violet-50 text-violet-700 border-violet-200", dot: "bg-violet-500" },
   TERJUAL: { label: "Terjual", cls: "bg-slate-100 text-[#64748B] border-slate-200", dot: "bg-slate-400" },
+  RUMAH_CONTOH: { label: "Rumah Contoh", cls: "bg-rose-50 text-rose-700 border-rose-200", dot: "bg-rose-500" },
+  PROSES_BANK: { label: "Proses Bank", cls: "bg-sky-50 text-[#0091DA] border-sky-200", dot: "bg-[#0091DA]" },
 };
 const statusOf = (s: string) => STATUS[s] ?? { label: s, cls: "bg-slate-100 text-[#64748B] border-slate-200", dot: "bg-slate-400" };
 
@@ -64,11 +67,14 @@ export function ApiProjectSiteplan({ projectId }: { projectId: string }) {
           <MapPin className="h-3.5 w-3.5 text-[#0091DA]" /> {project.city}, {project.province} • {project.developerCompany}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {Object.values(STATUS).map((s) => (
-            <span key={s.label} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${s.cls}`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} /> {s.label}
-            </span>
-          ))}
+          {Object.entries(STATUS)
+            .map(([key, s]) => ({ ...s, count: project.units.filter((u) => u.status === key).length }))
+            .filter((s) => s.count > 0)
+            .map((s) => (
+              <span key={s.label} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${s.cls}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} /> {s.label} ({s.count})
+              </span>
+            ))}
         </div>
       </header>
 

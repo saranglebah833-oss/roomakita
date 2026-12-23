@@ -21,9 +21,12 @@ export interface ModalInspection {
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   TERSEDIA: { label: "Tersedia", cls: "bg-emerald-50 text-[#16A34A] border-emerald-200" },
-  TERBOOKING: { label: "Terbooking", cls: "bg-amber-50 text-amber-700 border-amber-200" },
-  PROSES_BANK: { label: "Proses Bank", cls: "bg-sky-50 text-[#0091DA] border-sky-200" },
+  TERBOOKING: { label: "Booking", cls: "bg-amber-50 text-amber-700 border-amber-200" },
+  SP3K: { label: "SP3K", cls: "bg-sky-50 text-[#0091DA] border-sky-200" },
+  AKAD: { label: "Akad", cls: "bg-violet-50 text-violet-700 border-violet-200" },
   TERJUAL: { label: "Terjual", cls: "bg-slate-100 text-[#64748B] border-slate-200" },
+  RUMAH_CONTOH: { label: "Rumah Contoh", cls: "bg-rose-50 text-rose-700 border-rose-200" },
+  PROSES_BANK: { label: "Proses Bank", cls: "bg-sky-50 text-[#0091DA] border-sky-200" },
 };
 const bandCls = (b: string) =>
   b === "HIJAU" ? "border-emerald-200 bg-emerald-50 text-[#16A34A]"
